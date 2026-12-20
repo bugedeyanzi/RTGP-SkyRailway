@@ -37,6 +37,10 @@ public final class RoadSupport {
     /** 区块刚生成完时把放大后的高度列存起来，供后面的路段计算用。 */
     public static void cacheTerrain(final long seed, final int chunkX, final int chunkZ,
                                     final float[] noise) {
+        // 道路关掉时连高度缓存都不要写：每个区块 16×16 的 float 数组，白占内存。
+        if (!RoadConfig.enabled()) {
+            return;
+        }
         RoadTerrain.cache(seed, chunkX, chunkZ, noise);
     }
 

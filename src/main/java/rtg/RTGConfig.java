@@ -439,8 +439,9 @@ public class RTGConfig {
 
         roadsEnabled(Type.BOOLEAN, Category.roads,
                 "Globally enable the ancient road network.\n" +
-                        "Only applies to worlds using the RTG biome provider, and only to newly generated chunks.",
-                true),
+                        "Only applies to worlds using the RTG biome provider, and only to newly generated chunks.\n" +
+                        "Off by default since 0.5.2: the sea bridge is too plain to ship enabled.",
+                false),
 
         roadSpacing(Type.INTEGER, Category.roads,
                 "Average distance between two road nodes, in blocks.\n" +
