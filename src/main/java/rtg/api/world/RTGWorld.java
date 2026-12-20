@@ -24,8 +24,6 @@ import rtg.api.util.noise.SimplexNoise;
 import rtg.api.util.noise.SpacedCellularNoise;
 import rtg.api.world.gen.RTGChunkGenSettings;
 import rtg.compat.LoaderGate;
-import rtg.world.road.RoadProfile;
-import rtg.world.road.RoadTerrain;
 
 
 /**
@@ -290,9 +288,6 @@ public final class RTGWorld {
             return;
         }
 
-        RoadProfile.clear();
-        RoadTerrain.clear();
-
         World world = event.getWorld();
         if (!world.isRemote) {
             Logger.debug("WorldEvent.Load: WorldType: {}, DimID: {}, DimType: {}, BiomeProvider: {}, IChunkGenerator: {}",
@@ -314,9 +309,6 @@ public final class RTGWorld {
         if (!LoaderGate.isSupported()) {
             return;
         }
-
-        RoadProfile.clear();
-        RoadTerrain.clear();
 
         final World world = event.getWorld();
         if (!world.isRemote) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.3 —— 从主线移除道路代码
+
+道路网络的开发与验证留在 `feature/roads` 分支；主线不再包含任何道路代码，jar 里也不会再有 `rtg.world.road` 包。
+
+- 删除 `rtg/world/road/` 全部 8 个类：`RoadBuilder`、`RoadConfig`、`RoadEdge`、`RoadMaterials`、`RoadNetwork`、`RoadProfile`、`RoadSupport`、`RoadTerrain`。
+- `ChunkGeneratorRTG`：移除 `cacheTerrain` 与 `buildChunk` 两处调用。
+- `RTGWorld` / `RTGConfig`：移除 `RoadProfile.clear()` / `RoadTerrain.clear()`。
+- `RTGConfig`：移除 `[roads]` 分类下 12 个配置项、对应 getter、switch 分支与 `Category.roads`。
+- 旧存档 `rtg.cfg` 里残留的 `[roads]` 键会被忽略。
+- 版本号 9.1.0-0.5.2 → 9.1.0-0.5.3
+- 仍未实机测试。
+
 ## 0.5.2 —— 道路默认关闭
 
 实机观察到跨海桥段观感过于简陋：默认 `roadWidth=3` 时 `half=1`，栏杆条件 `half >= 2` 永远不成立；

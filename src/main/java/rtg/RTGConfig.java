@@ -24,8 +24,6 @@ import rtg.api.util.BlockUtil;
 import rtg.api.util.Logger;
 import rtg.api.world.deco.DecoTree;
 import rtg.compat.LoaderGate;
-import rtg.world.road.RoadProfile;
-import rtg.world.road.RoadTerrain;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
@@ -91,23 +89,7 @@ public class RTGConfig {
                     setting.setCurVal(getProperty(setting).getDouble());
                     break;
                 case treesInNonRTGWorlds:
-                case roadsEnabled:
-                case roadVillageSpurs:
                     setting.setCurVal(getProperty(setting).getBoolean());
-                    break;
-                case roadSpacing:
-                case roadWidth:
-                case roadMaxCut:
-                case roadMaxFill:
-                case roadMaxTunnel:
-                case roadSpurMaxLength:
-                    setting.setCurVal(getProperty(setting).getInt());
-                    break;
-                case roadJitter:
-                case roadMeander:
-                case roadPrune:
-                case roadMaxSlope:
-                    setting.setCurVal(getProperty(setting).getDouble());
                     break;
                 
             }
@@ -115,10 +97,6 @@ public class RTGConfig {
 
         // Sets the shadow blocks during init. After they are set they can not be changed until the game is restarted.
         RTGAPI.setShadowBlocks(shadowStoneBlock(), shadowDesertBlock());
-
-        // 道路参数是运行时生效的：清掉剖面 / 地形缓存，避免换了配置还复用旧结果。
-        RoadProfile.clear();
-        RoadTerrain.clear();
     }
 
     @SuppressWarnings("ConstantConditions")
@@ -228,55 +206,6 @@ public class RTGConfig {
     public static boolean treesCanGenerateOnSand() {
         return (Boolean) Setting.treesCanGenerateOnSand.getCurVal();
     }
-
-    public static boolean roadsEnabled() {
-        return (Boolean) Setting.roadsEnabled.getCurVal();
-    }
-
-    public static int roadSpacing() {
-        return (Integer) Setting.roadSpacing.getCurVal();
-    }
-
-    public static double roadJitter() {
-        return (Double) Setting.roadJitter.getCurVal();
-    }
-
-    public static double roadMeander() {
-        return (Double) Setting.roadMeander.getCurVal();
-    }
-
-    public static double roadPrune() {
-        return (Double) Setting.roadPrune.getCurVal();
-    }
-
-    public static int roadWidth() {
-        return (Integer) Setting.roadWidth.getCurVal();
-    }
-
-    public static double roadMaxSlope() {
-        return (Double) Setting.roadMaxSlope.getCurVal();
-    }
-
-    public static int roadMaxCut() {
-        return (Integer) Setting.roadMaxCut.getCurVal();
-    }
-
-    public static int roadMaxFill() {
-        return (Integer) Setting.roadMaxFill.getCurVal();
-    }
-
-    public static int roadMaxTunnel() {
-        return (Integer) Setting.roadMaxTunnel.getCurVal();
-    }
-
-    public static boolean roadVillageSpurs() {
-        return (Boolean) Setting.roadVillageSpurs.getCurVal();
-    }
-
-    public static int roadSpurMaxLength() {
-        return (Integer) Setting.roadSpurMaxLength.getCurVal();
-    }
-
     public static boolean shrubsBelowSurface() {
         return (Boolean) Setting.shrubsBelowSurface.getCurVal();
     }
@@ -329,8 +258,7 @@ public class RTGConfig {
         common(null),
         debug(common),
         surface(common),
-        trees(common),
-        roads(common);
+        trees(common);
 
         private final Category parent;
 
@@ -435,60 +363,7 @@ public class RTGConfig {
     	
         waterFeatureWidthMultiplier(Type.DOUBLE, Category.surface,
                 "Multiplier to average width of rivers and lakes. ",
-                1.0, 0.1, 10.0),
-
-        roadsEnabled(Type.BOOLEAN, Category.roads,
-                "Globally enable the ancient road network.\n" +
-                        "Only applies to worlds using the RTG biome provider, and only to newly generated chunks.\n" +
-                        "Off by default since 0.5.2: the sea bridge is too plain to ship enabled.",
-                false),
-
-        roadSpacing(Type.INTEGER, Category.roads,
-                "Average distance between two road nodes, in blocks.\n" +
-                        "Smaller means a denser network. 256 roughly gives you a road every 250 blocks.",
-                256, 96, 1024),
-
-        roadJitter(Type.DOUBLE, Category.roads,
-                "How far a road node may wander from its grid position, as a fraction of the spacing.",
-                0.32D, 0.0D, 0.48D),
-
-        roadMeander(Type.DOUBLE, Category.roads,
-                "How much a road segment bows sideways, as a fraction of the segment length.",
-                0.30D, 0.0D, 0.45D),
-
-        roadPrune(Type.DOUBLE, Category.roads,
-                "Chance for a road segment to be missing entirely. Higher values give more dead ends and gaps.",
-                0.25D, 0.0D, 0.90D),
-
-        roadWidth(Type.INTEGER, Category.roads,
-                "Road width in blocks. Must be odd. 3 is a footpath, 5 is a proper road.",
-                3, 1, 9),
-
-        roadMaxSlope(Type.DOUBLE, Category.roads,
-                "Maximum rise over run for a road, in blocks per block. 0.5 means one block up every two blocks.\n" +
-                        "Lower values look smoother but force more tunnels through hills.",
-                0.50D, 0.10D, 1.0D),
-
-        roadMaxCut(Type.INTEGER, Category.roads,
-                "How deep a road may cut into a hillside before the cut turns into a tunnel.",
-                10, 2, 40),
-
-        roadMaxFill(Type.INTEGER, Category.roads,
-                "How tall an embankment may get before the road turns into a bridge.",
-                6, 1, 40),
-
-        roadMaxTunnel(Type.INTEGER, Category.roads,
-                "Deepest tunnel the road will dig. Road columns deeper than this are skipped entirely.",
-                20, 4, 64),
-
-        roadVillageSpurs(Type.BOOLEAN, Category.roads,
-                "Connect each village candidate to the nearest road node with a spur road.\n" +
-                        "Some spurs will lead to ruins rather than a real village.",
-                true),
-
-        roadSpurMaxLength(Type.INTEGER, Category.roads,
-                "Longest village spur, in blocks. Villages further away from the network get no spur.",
-                384, 64, 1024);
+                1.0, 0.1, 10.0);
 
         private final Type type;
         private final boolean isArray;
