@@ -62,7 +62,11 @@ public final class RoadSupport {
                 spurs = java.util.Collections.emptyList();
             }
 
-            if (edges.isEmpty() && spurs.isEmpty()) {
+            // edgesNear / spursNear 给的是「附近可能有路」的候选，默认间距下几乎永远非空，
+            // 不能拿它当早退条件。先筛出真正穿过本区块的边，没有才跳过。
+            final List<RoadEdge> hitEdges = intersecting(edges, chunkX, chunkZ);
+            final List<RoadEdge> hitSpurs = intersecting(spurs, chunkX, chunkZ);
+            if (hitEdges.isEmpty() && hitSpurs.isEmpty()) {
                 return;
             }
 
@@ -70,16 +74,32 @@ public final class RoadSupport {
             final List<StructureBoundingBox> structureBoxes =
                 generator.getStructureBoxes(chunkX, chunkZ, 32);
 
-            for (int i = 0; i < edges.size(); i++) {
-                RoadBuilder.build(world, generator, edges.get(i), chunkX, chunkZ, structureBoxes);
+            for (int i = 0; i < hitEdges.size(); i++) {
+                RoadBuilder.build(world, generator, hitEdges.get(i), chunkX, chunkZ, structureBoxes);
             }
-            for (int i = 0; i < spurs.size(); i++) {
-                RoadBuilder.build(world, generator, spurs.get(i), chunkX, chunkZ, structureBoxes);
+            for (int i = 0; i < hitSpurs.size(); i++) {
+                RoadBuilder.build(world, generator, hitSpurs.get(i), chunkX, chunkZ, structureBoxes);
             }
         } catch (final Throwable t) {
             // 任何一种意外都不应该让整个世界生成崩掉。
             Logger.error("[RTGP-Roads] road generation failed at chunk {},{}: {}",
                 Integer.valueOf(chunkX), Integer.valueOf(chunkZ), t);
         }
+    }
+
+    /** 只保留真正穿过 (chunkX, chunkZ) 的边。 */
+    private static List<RoadEdge> intersecting(final List<RoadEdge> in, final int chunkX, final int chunkZ) {
+
+        if (in == null || in.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        final List<RoadEdge> out = new java.util.ArrayList<>();
+        for (int i = 0; i < in.size(); i++) {
+            final RoadEdge edge = in.get(i);
+            if (edge != null && edge.intersectsChunk(chunkX, chunkZ)) {
+                out.add(edge);
+            }
+        }
+        return out;
     }
 }

@@ -208,6 +208,11 @@ abstract public class DecoVariableTree extends DecoTree {
 		}
 		// square for actual height
 		int actualHeight = (int)(actualHeightIndex*actualHeightIndex);
+		// 硬上界：上面的经验惩罚只是「通常会矮」，不是保证；越过世界顶就直接放弃。
+		if (y + actualHeight >= SkyRailwaySupport.buildHeight()) {
+			treesRemaining.occupy(0.3f);
+			return;
+		}
 		// occasional smaller saplings
 		if (rand.nextFloat()<saplingChance&&actualHeight>vanillaTreeMinimumHeight) {
 			actualHeight = vanillaTreeMinimumHeight + rand.nextInt(actualHeight-vanillaTreeMinimumHeight);

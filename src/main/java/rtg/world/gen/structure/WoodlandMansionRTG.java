@@ -111,8 +111,19 @@ public final class WoodlandMansionRTG extends MapGenStructure {
                 this.isValid = false;
             } else {
                 // 选址用的是原始（256 世界）高度，放置前换算回扩展坐标。
-                final int placedY = rtg.world.gen.SkyRailwaySupport.isActive(world)
-                    ? rtg.world.gen.SkyRailwaySupport.scaleY(lowestY) : lowestY;
+                // 必须用未截断的浮点噪声：先 (int) 再 scaleY 会多一次取整，
+                // 与 fillExtended 的 (int) scaledCopy 差一格，约一半的柱子会把基座压进地表。
+                final int placedY;
+                if (rtg.world.gen.SkyRailwaySupport.isActive(world)) {
+                    final float raw1 = chunkNoise[7 * 16 + 7];
+                    final float raw2 = chunkNoise[7 * 16 + (7 + j)];
+                    final float raw3 = chunkNoise[(7 + i) * 16 + 7];
+                    final float raw4 = chunkNoise[(7 + i) * 16 + (7 + j)];
+                    final float lowestRaw = Math.min(Math.min(raw1, raw2), Math.min(raw3, raw4));
+                    placedY = (int) rtg.world.gen.SkyRailwaySupport.scaledHeight(lowestRaw);
+                } else {
+                    placedY = lowestY;
+                }
                 BlockPos blockpos = new BlockPos(getChunkPosX() * 16 + 8, placedY + 1, getChunkPosZ() * 16 + 8);
                 List<WoodlandMansionPieces.MansionTemplate> list = Lists.newLinkedList();
                 WoodlandMansionPieces.generateMansion(world.getSaveHandler().getStructureTemplateManager(), blockpos, rotation, list, rand);

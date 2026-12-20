@@ -148,7 +148,9 @@ public final class SkyRailwaySupport {
         }
         final int oldMin = Math.max(0, originalMinY);
         final int oldRange = originalMaxY - oldMin;
-        final int newRange = scaleY(originalMaxY) - scaleY(oldMin);
+        // 采样下界没有缩放（调用方用的是 minY 原值），所以新范围也从未缩放的下界算起；
+        // 再用 scaleY(oldMin) 会把范围算小，minY 高的装饰密度偏低。
+        final int newRange = scaleY(originalMaxY) - oldMin;
         if (oldRange <= 0 || newRange <= 0) {
             return loops;
         }
@@ -197,6 +199,26 @@ public final class SkyRailwaySupport {
             out[i] = v;
         }
         return out;
+    }
+
+    /**
+     * 单个高度值的放大版本，公式与 {@link #scaledCopy} 完全一致（含上限 clamp）。
+     *
+     * <p>给需要保留浮点精度的调用方用：先 {@code (int)} 再 {@link #scaleY} 会多一次取整，
+     * 与 {@code fillExtended} 里 {@code (int) scaledCopy} 的结果可能差一格。
+     */
+    public static float scaledHeight(final float raw) {
+
+        final int max = WorldHeightAPI.getMaxY();
+        if (max <= VANILLA_MAX_Y) {
+            return raw;
+        }
+        float v = (raw > ANCHOR) ? ANCHOR + (raw - ANCHOR) * SCALE : raw;
+        final float limit = max - 1;
+        if (v > limit) {
+            v = limit;
+        }
+        return v;
     }
 
     /**

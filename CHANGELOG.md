@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.1 —— 0.5.0 代码复审修复
+
+来源：`RTGP-SkyRailway-0.5.0-代码复审.md`（7 条：6 条成立，1 条误报）
+
+- **结构包围盒按区块建索引**：`getStructureBoxes` 不再每个区块遍历六个生成器的全部 `structureMap`；改为按区块分桶的索引，只在 `structureMap` 变长时重建。查询从 O(全部结构) 降到 O(周围 7×7 桶)。
+- **早退条件修正**：`edges.isEmpty()` 换成「真正穿过本区块的边」判断。候选列表默认间距下几乎永远非空，原来的早退基本不触发。
+- **结构 Y 范围补齐**：`insideStructure` 的区间从 `[y, clearTop]` 扩到 `[min(y-1, ground+1), max(y+1, clearTop)]`，覆盖托底、桥墩一路向下的填充、以及桥面栏杆。
+- **过滤未生成的结构**：索引只收 `isSizeableStructure()` 为真的候选，避免「幽灵保护区」让道路整列跳过。
+- **府邸基座高度修正**：`WoodlandMansionRTG` 改用未截断的浮点噪声算放大高度（新增 `SkyRailwaySupport.scaledHeight(float)`），消除 `(int)` 与 `scaleY` 取整顺序不同造成的一格错位。
+- **装饰密度修正**：`decoLoops` 的新范围改为从未缩放的 `minY` 算起，与采样区间一致；`minY > 63` 的装饰不再密度偏低。
+- **可变树硬上界**：`DecoVariableTree.doVariableGenerate` 补上 `y + actualHeight >= buildHeight` 检查。
+- 复审第 6 条（支线 `villageSpacing < 8` 索引不一致）经核实为误报：`spurFor` 收到的本来就是 `spacingChunks`。
+
+- 版本号 9.1.0-0.5.0 → 9.1.0-0.5.1
+- 仍未实机测试。
+
 ## 0.5.0 —— 0.4.1 代码审查修复（B1-B4 / M1-M11）
 
 来源：`RTGP-SkyRailway-0.4.1-代码审查.md`

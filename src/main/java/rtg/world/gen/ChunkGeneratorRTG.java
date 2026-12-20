@@ -47,12 +47,16 @@ import rtg.world.road.RoadSupport;
 import javax.annotation.Nullable;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 
 public class ChunkGeneratorRTG implements IChunkGenerator {
@@ -125,6 +129,24 @@ public class ChunkGeneratorRTG implements IChunkGenerator {
     /** 反射出来的 Map 字段缓存：每个生成器类只找一次。 */
     private static final Map<Class<?>, List<Field>> STRUCTURE_MAP_FIELDS = new HashMap<>();
 
+    /** {@code isSizeableStructure()} 的方法缓存：只有真的会生成的结构才该拦路。 */
+    private static final Map<Class<?>, Method> SIZEABLE_METHODS = new HashMap<>();
+
+    /**
+     * 单个生成器的结构包围盒索引：按区块分桶，{@code structureMap} 长度变化时重建。
+     *
+     * <p>为什么要分桶：{@code structureMap} 只增不减，直接每次遍历 {@code values()} 的代价
+     * 会随探索范围线性增长。建索引之后，每个区块只查自己周围几个桶。
+     */
+    private static final class StructureIndex {
+
+        final Map<Long, List<StructureBoundingBox>> byChunk = new HashMap<>();
+        int lastSize = -1;
+    }
+
+    /** 生成器实例 → 索引。跟着 generator 实例一起回收，不会跨世界串味。 */
+    private final Map<Object, StructureIndex> structureIndex = new IdentityHashMap<>();
+
     /**
      * 已生成结构的包围盒（村庄、神殿、府邸、纪念碑、矿井、要塞）——
      * 只返回与区块 (chunkX, chunkZ) 外扩 margin 格范围相交的。
@@ -132,18 +154,14 @@ public class ChunkGeneratorRTG implements IChunkGenerator {
      */
     public List<StructureBoundingBox> getStructureBoxes(final int chunkX, final int chunkZ, final int margin) {
 
-        final List<StructureBoundingBox> out = new ArrayList<>();
-        final int minX = chunkX * 16 - margin;
-        final int maxX = chunkX * 16 + 15 + margin;
-        final int minZ = chunkZ * 16 - margin;
-        final int maxZ = chunkZ * 16 + 15 + margin;
-        addStructureBoxes(this.villageGenerator, out, minX, maxX, minZ, maxZ);
-        addStructureBoxes(this.strongholdGenerator, out, minX, maxX, minZ, maxZ);
-        addStructureBoxes(this.scatteredFeatureGenerator, out, minX, maxX, minZ, maxZ);
-        addStructureBoxes(this.oceanMonumentGenerator, out, minX, maxX, minZ, maxZ);
-        addStructureBoxes(this.woodlandMansionGenerator, out, minX, maxX, minZ, maxZ);
-        addStructureBoxes(this.mineshaftGenerator, out, minX, maxX, minZ, maxZ);
-        return out;
+        final Set<StructureBoundingBox> out = new LinkedHashSet<>();
+        collectStructureBoxes(this.villageGenerator, out, chunkX, chunkZ, margin);
+        collectStructureBoxes(this.strongholdGenerator, out, chunkX, chunkZ, margin);
+        collectStructureBoxes(this.scatteredFeatureGenerator, out, chunkX, chunkZ, margin);
+        collectStructureBoxes(this.oceanMonumentGenerator, out, chunkX, chunkZ, margin);
+        collectStructureBoxes(this.woodlandMansionGenerator, out, chunkX, chunkZ, margin);
+        collectStructureBoxes(this.mineshaftGenerator, out, chunkX, chunkZ, margin);
+        return new ArrayList<>(out);
     }
 
     private static List<Field> structureMapFields(final Class<?> clazz) {
@@ -169,33 +187,124 @@ public class ChunkGeneratorRTG implements IChunkGenerator {
         return fields;
     }
 
-    private static void addStructureBoxes(final Object generator, final List<StructureBoundingBox> out,
-                                          final int minX, final int maxX, final int minZ, final int maxZ) {
+    private void collectStructureBoxes(final Object generator, final Set<StructureBoundingBox> out,
+                                       final int chunkX, final int chunkZ, final int margin) {
 
         if (generator == null) {
             return;
         }
         try {
-            final List<Field> fields = structureMapFields(generator.getClass());
-            for (int i = 0; i < fields.size(); i++) {
-                try {
-                    final Object value = fields.get(i).get(generator);
-                    if (!(value instanceof Map)) {
+            final StructureIndex index = structureIndex(generator);
+            if (index == null) {
+                return;
+            }
+            final int radius = Math.max(0, margin) / 16 + 1;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    final List<StructureBoundingBox> list =
+                        index.byChunk.get(chunkKey(chunkX + dx, chunkZ + dz));
+                    if (list == null) {
                         continue;
                     }
-                    for (final Object entry : ((Map<?, ?>) value).values()) {
-                        if (entry instanceof StructureStart) {
-                            final StructureBoundingBox box = ((StructureStart) entry).getBoundingBox();
-                            if (box != null && box.maxX >= minX && box.minX <= maxX
-                                && box.maxZ >= minZ && box.minZ <= maxZ) {
-                                out.add(box);
-                            }
-                        }
+                    for (int k = 0; k < list.size(); k++) {
+                        out.add(list.get(k));
                     }
-                } catch (final Throwable ignored) {
                 }
             }
         } catch (final Throwable ignored) {
+        }
+    }
+
+    /** 拿到（必要时重建）某个生成器的索引。重建只在 {@code structureMap} 变长时发生。 */
+    private StructureIndex structureIndex(final Object generator) {
+
+        final List<Field> fields = structureMapFields(generator.getClass());
+        int size = 0;
+        for (int k = 0; k < fields.size(); k++) {
+            try {
+                final Object value = fields.get(k).get(generator);
+                if (value instanceof Map) {
+                    size += ((Map<?, ?>) value).size();
+                }
+            } catch (final Throwable ignored) {
+            }
+        }
+
+        final StructureIndex cached = this.structureIndex.get(generator);
+        if (cached != null && cached.lastSize == size) {
+            return cached;
+        }
+
+        final StructureIndex index = new StructureIndex();
+        index.lastSize = size;
+        for (int k = 0; k < fields.size(); k++) {
+            try {
+                final Object value = fields.get(k).get(generator);
+                if (!(value instanceof Map)) {
+                    continue;
+                }
+                for (final Object entry : ((Map<?, ?>) value).values()) {
+                    if (!(entry instanceof StructureStart)) {
+                        continue;
+                    }
+                    final StructureStart start = (StructureStart) entry;
+                    if (!isSizeable(start)) {
+                        continue; // 没有真的生成出来的候选，不该划保护区
+                    }
+                    indexBox(index.byChunk, start.getBoundingBox());
+                }
+            } catch (final Throwable ignored) {
+            }
+        }
+        this.structureIndex.put(generator, index);
+        return index;
+    }
+
+    /** 把盒子的覆盖范围登记到它碰到的每个区块桶里。 */
+    private static void indexBox(final Map<Long, List<StructureBoundingBox>> byChunk,
+                                 final StructureBoundingBox box) {
+
+        if (box == null) {
+            return;
+        }
+        final int minCX = box.minX >> 4;
+        final int maxCX = box.maxX >> 4;
+        final int minCZ = box.minZ >> 4;
+        final int maxCZ = box.maxZ >> 4;
+        // 异常巨大的盒子不建索引，避免内存爆掉（正常结构最大也就几十个区块）。
+        if ((long) (maxCX - minCX + 1) * (maxCZ - minCZ + 1) > 4096L) {
+            return;
+        }
+        for (int cx = minCX; cx <= maxCX; cx++) {
+            for (int cz = minCZ; cz <= maxCZ; cz++) {
+                final long key = chunkKey(cx, cz);
+                List<StructureBoundingBox> list = byChunk.get(key);
+                if (list == null) {
+                    list = new ArrayList<>(2);
+                    byChunk.put(key, list);
+                }
+                list.add(box);
+            }
+        }
+    }
+
+    private static long chunkKey(final int chunkX, final int chunkZ) {
+        return ((long) chunkX << 32) ^ (chunkZ & 0xFFFFFFFFL);
+    }
+
+    /** 原版放置结构前会检查这个；候选里 {@code false} 的不会真的生成。 */
+    private static boolean isSizeable(final StructureStart start) {
+
+        try {
+            final Class<?> clazz = start.getClass();
+            Method method = SIZEABLE_METHODS.get(clazz);
+            if (method == null) {
+                method = clazz.getMethod("isSizeableStructure");
+                SIZEABLE_METHODS.put(clazz, method);
+            }
+            return Boolean.TRUE.equals(method.invoke(start));
+        } catch (final Throwable ignored) {
+            return true; // 读不到就当成真的，宁可多保护一点
         }
     }
 
