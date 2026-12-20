@@ -154,7 +154,10 @@ public final class RoadBuilder {
         }
 
         // 结构包围盒带 Y 范围：只有垂直方向也真有交集才跳过（别把地下矿井上空的地面路挖断）。
-        if (insideStructure(structureBoxes, x, z, y, Math.max(y, clearTop))) {
+        // 范围要覆盖这一列可能写入的全部高度：托底 y-1、桥墩一路填到 ground+1、栏杆 y+1。
+        final int structureLowY = Math.min(y - 1, ground + 1);
+        final int structureHighY = Math.max(y + 1, clearTop);
+        if (insideStructure(structureBoxes, x, z, structureLowY, structureHighY)) {
             return;
         }
 

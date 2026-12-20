@@ -43,7 +43,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.0.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.0/RTGP-SkyRailway-1.12.2-9.1.0-0.5.0.jar)** · 2,394,909 字节 · 点一下直接下，无需登录 · 带古道网络，未实机测试 |
+> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.1.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.1/RTGP-SkyRailway-1.12.2-9.1.0-0.5.1.jar)** · 2,397,633 字节 · 点一下直接下，无需登录 · 带古道网络，未实机测试 |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ❌ **尚未进行** |
 > | 代码审查 | ❌ 未做 |
@@ -195,7 +195,7 @@ modid 都是 `rtg`，不能共存。
 
 ### 3. 放 jar
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.5.0.jar` 放进 `mods`。
+`RTGP-SkyRailway-1.12.2-9.1.0-0.5.1.jar` 放进 `mods`。
 
 > Cleanroom 0.7.0 及以后**无法启用此 mod**（日志打 4 行说明，游戏照常运行，不崩）。支持范围见最上面。
 
@@ -478,7 +478,7 @@ Same modid (`rtg`); they cannot coexist.
 
 ### 3. Drop the jar in
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.5.0.jar` goes into `mods`.
+`RTGP-SkyRailway-1.12.2-9.1.0-0.5.1.jar` goes into `mods`.
 
 > On Cleanroom 0.7.0 or newer this mod **cannot be enabled** (it prints 4 log lines and the game keeps running - no crash). See the supported-versions block at the top.
 
