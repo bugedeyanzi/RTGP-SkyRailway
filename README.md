@@ -246,7 +246,7 @@ world {
 | 道路网络 | **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码；跨海桥段的观感还不够，不适合直接内置 |
 | 洞穴 | 扩展段用独立的三维噪声雕刻，不是 RTG 原算法，洞形相近但不同；阈值未实机校准 |
 | 结构 | 只在 0..255。矿井 / 村庄 / 要塞 / 神殿的选址与放置都基于 primer |
-| JourneyMap | 高度未适配。CaveBiomesAPI 没有它的补丁，地图高度可能不准 |
+| JourneyMap（世界地图） | **未测试**。高度未适配——CaveBiomesAPI 没有它的补丁，地图高度可能不准，未实机验证 |
 | BetterCaves / ModernCaves | 全按 256 硬编码，扩展段不参与雕刻 |
 | 与其他替换 Chunk 光照的 mod | 未验证。理论上和 Alfheim 一样会冲突 |
 | 上游源码基线 | 公开源码只到 9.0，**不含 9.0.4 那 43 个未推送的类**，详见 [docs/upstream.md](docs/upstream.md) |
@@ -534,7 +534,7 @@ drops the threshold to **200.5**, and every summit above that height is flattene
 | Road network | **Not built in.** The ancient-road system is kept only on the `feature/roads` branch; all road code was removed from the main line in 0.5.3. The sea-bridge visuals were not good enough to ship |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
 | Structures | Still 0..255. Mineshafts, villages, strongholds and temples all place through the primer |
-| JourneyMap | Height not adapted. CaveBiomesAPI ships no patch for it |
+| JourneyMap (world map) | **Untested.** Height not adapted — CaveBiomesAPI ships no patch for it, so map height may be wrong; never verified in-game |
 | BetterCaves / ModernCaves | Hardcoded to 256; the extended band is not carved |
 | Other Chunk-lighting replacements | Untested; likely conflicting in the same way Alfheim is |
 | Upstream baseline | Public source only reaches 9.0 and **lacks the 43 classes never pushed for 9.0.4**, see [docs/upstream.md](docs/upstream.md) |
