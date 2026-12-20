@@ -13,6 +13,7 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.celestiald.cavebiomes.api.ExtendedChunkAPI;
 import net.celestiald.cavebiomes.api.WorldHeightAPI;
 
+import rtg.api.util.Logger;
 import rtg.api.world.biome.IRealisticBiome;
 
 
@@ -59,12 +60,30 @@ public final class SkyRailwaySupport {
     private SkyRailwaySupport() {
     }
 
+    /** 一次性诊断日志：只打第一条，避免刷屏。 */
+    private static boolean activeProbeLogged;
+
     /** 该世界是否启用了扩展高度。 */
     public static boolean isActive(final World world) {
-        return world != null
+        final boolean active = world != null
             && world.provider != null
             && WorldHeightAPI.usesExtendedHeight(world)
             && WorldHeightAPI.getMaxY() > VANILLA_MAX_Y;
+        if (!activeProbeLogged) {
+            activeProbeLogged = true;
+            try {
+                final String type = world == null ? "null"
+                    : String.valueOf(world.getWorldType()) + " (" + world.getWorldType().getClass().getName() + ")";
+                rtg.api.util.Logger.info("[RTGP] height probe: worldType=" + type
+                    + ", dim=" + (world == null ? -1 : world.provider.getDimension())
+                    + ", usesExtended=" + (world != null && world.provider != null
+                        && WorldHeightAPI.usesExtendedHeight(world))
+                    + ", maxY=" + WorldHeightAPI.getMaxY()
+                    + ", active=" + active);
+            } catch (final Exception | LinkageError ignored) {
+            }
+        }
+        return active;
     }
 
     /**
@@ -279,10 +298,6 @@ public final class SkyRailwaySupport {
                 }
 
                 try {
-                    // 255 那格原来是 RTG 画的表层（因为噪声被放大后它以为这里是山顶），
-                    // 现在它变成了山体内部，换成石头。
-                    ExtendedChunkAPI.setBlockState(chunk, x, VANILLA_MAX_Y - 1, z, stone, skyLight);
-
                     // 256 .. h-4 全部填石头
                     for (int y = VANILLA_MAX_Y; y <= h - 4; y++) {
                         ExtendedChunkAPI.setBlockState(chunk, x, y, z, stone, skyLight);
@@ -293,6 +308,11 @@ public final class SkyRailwaySupport {
                         ExtendedChunkAPI.setBlockState(chunk, x, y, z, filler, skyLight);
                     }
 
+                    // 255 那格原来是 RTG 画的表层（因为噪声被放大后它以为这里是山顶），
+                    // 现在它变成了山体内部，换成石头。
+                    // 必须放在填充层之后写 —— 否则 h 在 256~258 时会被 h-3..h-1 覆盖成 filler。
+                    ExtendedChunkAPI.setBlockState(chunk, x, VANILLA_MAX_Y - 1, z, stone, skyLight);
+
                     // h 是表层
                     ExtendedChunkAPI.setBlockState(chunk, x, h, z, top, skyLight);
 
@@ -301,10 +321,10 @@ public final class SkyRailwaySupport {
                         ExtendedChunkAPI.setBlockState(chunk, x, h + 1, z,
                             Blocks.SNOW_LAYER.getDefaultState(), skyLight);
                     }
-                } catch (final Throwable t) {
+                } catch (final Exception | LinkageError t) {
                     // 单列出错不该拖垮整个区块
                     if (logger != null) {
-                        System.err.println("[" + logger + "] 扩展高度写入失败 @ " + x + "," + z + ": " + t);
+                        Logger.error("[" + logger + "] 扩展高度写入失败 @ " + x + "," + z + ": " + t);
                     }
                 }
             }
@@ -348,16 +368,16 @@ public final class SkyRailwaySupport {
             final Field field = storageArrayField(chunk.getClass());
             if (field == null) {
                 if (logger != null) {
-                    System.err.println("[" + logger + "] 找不到 storageArrays 字段，跳过高度扩展");
+                    Logger.error("[" + logger + "] 找不到 storageArrays 字段，跳过高度扩展");
                 }
                 return false;
             }
             field.setAccessible(true);
             field.set(chunk, grown);
             return true;
-        } catch (final Throwable t) {
+        } catch (final Exception | LinkageError t) {
             if (logger != null) {
-                System.err.println("[" + logger + "] storageArrays 扩容失败: " + t);
+                Logger.error("[" + logger + "] storageArrays 扩容失败: " + t);
             }
             return false;
         }

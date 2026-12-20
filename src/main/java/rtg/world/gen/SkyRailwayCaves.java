@@ -179,9 +179,9 @@ public final class SkyRailwayCaves {
                     }
                 }
             }
-        } catch (final Throwable t) {
+        } catch (final Exception | LinkageError t) {
             if (logger != null) {
-                System.err.println("[" + logger + "] 扩展段洞穴雕刻失败: " + t);
+                Logger.error("[" + logger + "] 扩展段洞穴雕刻失败: " + t);
             }
         }
     }

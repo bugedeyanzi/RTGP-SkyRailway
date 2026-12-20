@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.4 —— 0.5.3 代码审查收尾
+
+来源：`RTGP-SkyRailway-0.5.3-代码审查.md`（0.4.1 的 15 条全部验收通过；本版处理 2 条 Major + 5 条 Nit）
+
+- **M1 删除道路残留的死代码**：`ChunkGeneratorRTG` 里为道路服务的整套结构索引机制（`getStructureBoxes`、`StructureIndex`、`SIZEABLE_METHODS`、`STRUCTURE_MAP_FIELDS`、`structureMapFields`、`indexBox`、`chunkKey`、`isSizeable`，约 180 行）在 0.5.3 已无调用方，整段删除，并清掉 5 个不再使用的 import。
+- **M2 同步 PATCH.md**：雪层阈值改为 `snowTemp` 参数；`fillExtended` 签名补全为 `(..., long seed, String logger, float snowTemp)`；方法表补 `unscaleY` / `scaledHeight` 与 `decoLoops` 的新语义；文首加「最后同步：0.5.3」。
+- **Nit 1** 删除 `src/main/resources/rtgu_at.cfg` 死副本（manifest 只声明 `META-INF/rtg_at.cfg`）。
+- **Nit 2** `System.err` 全部换成 `Logger.error`（SkyRailwaySupport ×3、SkyRailwayCaves ×1）。
+- **Nit 3** `fillExtended` 的 255 格石头改到填充层之后写，不再被 `h-3..h-1` 覆盖。
+- **Nit 4** 地牢 `rand.nextInt(256)` 加注释说明「刻意不扩展」。
+- **Nit 5** `catch (Throwable)` 收窄为 `catch (Exception | LinkageError)`，不再吞 `OutOfMemoryError`（SkyRailwaySupport、SkyRailwayCaves、ChunkGeneratorRTG、LoaderGate 共 8 处）。
+- 版本号 9.1.0-0.5.3 → 9.1.0-0.5.4
+- 与 0.5.3 相比只是删除与清理，未新增功能；仍未实机测试。
+
 ## 0.5.3 —— 从主线移除道路代码
 
 道路网络的开发与验证留在 `feature/roads` 分支；主线不再包含任何道路代码，jar 里也不会再有 `rtg.world.road` 包。

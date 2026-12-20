@@ -181,7 +181,7 @@ public final class LoaderGate {
             final Method method = type.getMethod(methodName);
             final Object value = method.invoke(null);
             return value instanceof String ? (String) value : null;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return null;
         }
     }
@@ -190,7 +190,7 @@ public final class LoaderGate {
         try {
             final ModContainer container = Loader.instance().getIndexedModList().get(modId);
             return container == null ? null : container.getVersion();
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return null;
         }
     }

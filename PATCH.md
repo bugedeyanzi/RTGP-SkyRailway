@@ -4,6 +4,8 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
+本文档随代码版本维护，最后同步：**0.5.3**（2026-12-20）。
+
 ---
 
 ## 为什么需要这份清单
@@ -65,7 +67,9 @@
 | `growSections(Chunk, ...)` | 反射把 `storageArrays` 扩到 CaveBiomesAPI 要求的段数 |
 | `decoMaxY()` | 门槛型装饰的 Y 上限 |
 | `decoSampleRange(int)` | 采样型装饰的随机范围 |
-| `decoLoops(int, int)` / `decoLoops(int, int, int)` | 采样范围扩大后按比例补回循环次数（三参数版扣掉 `minY`） |
+| `decoLoops(int, int)` / `decoLoops(int, int, int)` | 采样范围扩大后按比例补回循环次数（三参数版的新范围从**未缩放**的 `minY` 算起，与采样区间配套） |
+| `unscaleY(float)` | `scaleY` 的逆变换，用于把扩展坐标换回 256 世界尺度 |
+| `scaledHeight(float)` | 单个高度值的放大版本，公式与 `scaledCopy` 一致（含 clamp），给需要浮点精度的调用方用 |
 | `buildHeight()` | 生成器可用的最高 Y（替代写死的 255） |
 | `SkyRailwayCaves.carve(...)` | **新增类**。扩展段的三维噪声洞穴雕刻，见第五节 |
 
@@ -156,7 +160,7 @@ getRangedRandom(rand, this.minY, sampleRange)
 ### 4.5 高海拔雪层
 
 原版 `TerrainBase.calcSnowHeight` 只写 `ChunkPrimer`，够不到 256 以上。
-改成在 `fillExtended` 里按群系温度（`< 0.15f`）单独补雪层。
+改成在 `fillExtended` 里按调用方传入的 `snowTemp` 参数补雪层（`ChunkGeneratorRTG` 传 `settings.getClampedSnowLayerTemp()`）。
 
 ---
 
@@ -205,7 +209,7 @@ getRangedRandom(rand, this.minY, sampleRange)
 
 | 文件 | 改动 |
 |---|---|
-| `SkyRailwaySupport.fillExtended` | 签名加 `long seed`；在 `generateSkylightMap()` 之前调用 `SkyRailwayCaves.carve(...)` |
+| `SkyRailwaySupport.fillExtended` | 签名加 `long seed, String logger, float snowTemp`；在 `generateSkylightMap()` 之前调用 `SkyRailwayCaves.carve(...)` |
 | `ChunkGeneratorRTG` | 调用 `fillExtended` 时传入 `this.rtgWorld.seed()` |
 
 ---
@@ -224,7 +228,7 @@ getRangedRandom(rand, this.minY, sampleRange)
    - `rtg/api/world/gen/feature/tree/rtg/SkylightTracker.java`
    - `rtg/api/world/gen/feature/tree/rtg/TreeRTGPinusMonticola.java`
    - `rtg/world/gen/SkyRailwayCaves.java`（新增文件，一般不会冲突）
-   - `SkyRailwaySupport.fillExtended` 的签名（加过 `long seed`）
+   - `SkyRailwaySupport.fillExtended` 的签名（加过 `long seed, String logger, float snowTemp`）
 3. **最坏情况**：上游改了 `generateTerrain(ChunkPrimer, float[])` 的签名 → 我们的接入要重写。
 4. 如果上游把 terrain/surface 内部类拆成顶层类（9.0.4 就是这么干的），行号会全变但结构不变。
 
