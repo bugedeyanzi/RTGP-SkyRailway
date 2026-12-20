@@ -6,6 +6,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.celestiald.cavebiomes.api.ExtendedChunkAPI;
 import net.celestiald.cavebiomes.api.WorldHeightAPI;
 
+import rtg.api.util.Logger;
 import rtg.api.util.noise.OpenSimplexNoise;
 import rtg.api.util.noise.SimplexNoise;
 
