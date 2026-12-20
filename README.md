@@ -21,9 +21,8 @@
 > RTGP-SR = RTGP-SkyRailway, "天路" (the sky road). It means: *we will break through every layer of difficulty and succeed.*
 
 > [!WARNING]
-> **这个 mod 还没有在游戏里测试过。**
-> 目前只验证了三件事：能编译通过、字节码是 Java 8、类引用完整。能不能启动、地形能不能真的超过 256、
-> 装饰会不会崩、会不会卡死，全都不知道。
+> **这个 mod 已在 Outlands 0.13.2 上实机测试（0.5.3，2026-12-20）：启动、进世界、地形与 448 高度上限均正常。**
+> 仍未在 Cleanroom 上实机验证；洞穴阈值与装饰密度也没有做过统计校准。
 > 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
 > 它还会**替换掉你现在的 RTG**（modid 都是 `rtg`），地形生成会变。
 >
@@ -43,9 +42,9 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.3.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.3/RTGP-SkyRailway-1.12.2-9.1.0-0.5.3.jar)** · 2,376,374 字节 · 点一下直接下，无需登录 · 带古道网络，未实机测试 |
+> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.3.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.3/RTGP-SkyRailway-1.12.2-9.1.0-0.5.3.jar)** · 2,376,374 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ❌ **尚未进行** |
+> | 实机测试 | ✅ **已通过（0.5.3 / Outlands 0.13.2，2026-12-20）** |
 > | 代码审查 | ❌ 未做 |
 > | 适用版本 | Minecraft 1.12.2 + **Outlands 2026-11-11 及以后 / Cleanroom 0.3.0 - 0.6.13**；Cleanroom 0.7.0 及以后无法启用此 mod |
 >
@@ -242,7 +241,7 @@ world {
 
 | 项 | 状态 |
 |---|---|
-| 实机测试 | **没有做过**。只知道编译通过、字节码正确 |
+| 实机测试 | **已做（0.5.3）**。Outlands 0.13.2 上启动、进世界、地形与 448 高度均正常 |
 | 洞穴 | 扩展段用独立的三维噪声雕刻，不是 RTG 原算法，洞形相近但不同；阈值未实机校准 |
 | 结构 | 只在 0..255。矿井 / 村庄 / 要塞 / 神殿的选址与放置都基于 primer |
 | JourneyMap | 高度未适配。CaveBiomesAPI 没有它的补丁，地图高度可能不准 |
@@ -308,7 +307,7 @@ CaveBiomesAPI 是 GPL-3.0，与本项目一致。Biomes O' Plenty 为可选编�
 | Java 代码编写、Gradle 构建脚本、CI 工作流 | AI 助手 |
 | 构建失败排查（共 2 次：JDK 版本、toolchain 插件） | AI 助手 |
 | 文档撰写 | AI 助手 |
-| 实机测试与验收 | **项目作者（尚未进行）** |
+| 实机测试与验收 | **项目作者（0.5.3，2026-12-20 通过）** |
 
 需要说明的是：
 
@@ -327,9 +326,9 @@ CaveBiomesAPI 是 GPL-3.0，与本项目一致。Biomes O' Plenty 为可选编�
 # English
 
 > [!WARNING]
-> **This mod has not been tested in-game.** The only verified properties are that it compiles,
-> that the bytecode is Java 8, and that the class references resolve. Whether it launches,
-> whether terrain actually exceeds 256, whether decoration crashes - all unknown.
+> **Tested in-game on Outlands 0.13.2 (0.5.3, 2026-12-20): it launches, loads a world, and terrain
+> reaches the 448 height limit.** Cleanroom is still untested; cave thresholds and decoration density
+> have not been measured statistically.
 > Do not install it into a save you care about. It also **replaces your current RTG** (same modid).
 
 > **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
@@ -529,7 +528,7 @@ drops the threshold to **200.5**, and every summit above that height is flattene
 
 | Item | Status |
 |---|---|
-| In-game testing | **Not done.** Only compilation, bytecode version and class references verified |
+| In-game testing | **Done (0.5.3).** Launches, loads a world and reaches the 448 height limit on Outlands 0.13.2 |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
 | Structures | Still 0..255. Mineshafts, villages, strongholds and temples all place through the primer |
 | JourneyMap | Height not adapted. CaveBiomesAPI ships no patch for it |
@@ -594,14 +593,14 @@ Division of work:
 | Java code, Gradle build scripts, CI workflow | AI assistant |
 | Build-failure debugging (two iterations: JDK version, toolchain plugin) | AI assistant |
 | Documentation | AI assistant |
-| In-game testing and acceptance | **The project author (pending)** |
+| In-game testing and acceptance | **The project author (passed on 0.5.3, 2026-12-20)** |
 
 To be clear:
 
 - Every claim about RTG internals and the origin of the 256 limit comes from parsing jar bytecode and
   reading public sources, not guesswork
 - Every `ExtendedChunkAPI` / `WorldHeightAPI` signature was validated by actually compiling against them
-- **In-game behaviour has not been verified.** Compiling is not the same as working
+- **In-game behaviour is verified for Outlands 0.13.2 (0.5.3); Cleanroom remains unverified.**
 - The code has not been reviewed by any third party
 - The decoration-density arithmetic (holding `loops / range` constant) is derived, not measured
 
