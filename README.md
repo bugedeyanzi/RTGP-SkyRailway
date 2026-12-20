@@ -47,6 +47,7 @@
 > | 实机测试 | ✅ **已通过（0.5.3 / Outlands 0.13.2，2026-12-20）** |
 > | 代码审查 | ❌ 未做 |
 > | 适用版本 | Minecraft 1.12.2 + **Outlands 2026-11-11 及以后 / Cleanroom 0.3.0 - 0.6.13**；Cleanroom 0.7.0 及以后无法启用此 mod |
+> | 道路网络 | ❌ **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码——跨海桥段观感不够，不适合直接内置 |
 >
 > **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
 >
@@ -242,6 +243,7 @@ world {
 | 项 | 状态 |
 |---|---|
 | 实机测试 | **已做（0.5.3）**。Outlands 0.13.2 上启动、进世界、地形与 448 高度均正常 |
+| 道路网络 | **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码；跨海桥段的观感还不够，不适合直接内置 |
 | 洞穴 | 扩展段用独立的三维噪声雕刻，不是 RTG 原算法，洞形相近但不同；阈值未实机校准 |
 | 结构 | 只在 0..255。矿井 / 村庄 / 要塞 / 神殿的选址与放置都基于 primer |
 | JourneyMap | 高度未适配。CaveBiomesAPI 没有它的补丁，地图高度可能不准 |
@@ -529,6 +531,7 @@ drops the threshold to **200.5**, and every summit above that height is flattene
 | Item | Status |
 |---|---|
 | In-game testing | **Done (0.5.3).** Launches, loads a world and reaches the 448 height limit on Outlands 0.13.2 |
+| Road network | **Not built in.** The ancient-road system is kept only on the `feature/roads` branch; all road code was removed from the main line in 0.5.3. The sea-bridge visuals were not good enough to ship |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
 | Structures | Still 0..255. Mineshafts, villages, strongholds and temples all place through the primer |
 | JourneyMap | Height not adapted. CaveBiomesAPI ships no patch for it |
