@@ -75,9 +75,14 @@ public class TreeRTGResizable extends TreeRTG {
 		}
 		// square for actual height
 		int actualHeight = (int)(actualHeightIndex*actualHeightIndex);
+		// 完整高度放不下时，先缩到世界顶以内；连最小树都放不下才放弃。
 		if (y + actualHeight >= SkyRailwaySupport.buildHeight()) {
-			treesRemaining.occupy(0.3f);
-			return;
+			final int room = SkyRailwaySupport.buildHeight() - y - 1;
+			if (room < minimumSize) {
+				treesRemaining.occupy(0.3f);
+				return;
+			}
+			actualHeight = room;
 		}
 		// occasional smaller saplings
 		if (rand.nextFloat()<saplingChance&&actualHeight>minimumSize) {

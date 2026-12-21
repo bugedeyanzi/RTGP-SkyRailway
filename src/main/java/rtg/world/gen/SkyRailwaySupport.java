@@ -60,8 +60,9 @@ public final class SkyRailwaySupport {
     private SkyRailwaySupport() {
     }
 
-    /** 一次性诊断日志：只打第一条，避免刷屏。 */
-    private static boolean activeProbeLogged;
+    /** 诊断日志：第一次调用记一条，第一次 active 再记一条（避免只看到非扩展世界的记录）。 */
+    private static volatile boolean probeLogged;
+    private static volatile boolean probeLoggedActive;
 
     /** 该世界是否启用了扩展高度。 */
     public static boolean isActive(final World world) {
@@ -69,8 +70,11 @@ public final class SkyRailwaySupport {
             && world.provider != null
             && WorldHeightAPI.usesExtendedHeight(world)
             && WorldHeightAPI.getMaxY() > VANILLA_MAX_Y;
-        if (!activeProbeLogged) {
-            activeProbeLogged = true;
+        if (!probeLogged || (active && !probeLoggedActive)) {
+            if (active) {
+                probeLoggedActive = true;
+            }
+            probeLogged = true;
             try {
                 final String type = world == null ? "null"
                     : String.valueOf(world.getWorldType()) + " (" + world.getWorldType().getClass().getName() + ")";
@@ -166,10 +170,11 @@ public final class SkyRailwaySupport {
             return loops;
         }
         final int oldMin = Math.max(0, originalMinY);
-        final int oldRange = originalMaxY - oldMin;
+        // getRangedRandom 是闭区间 min + nextInt(max-min+1)，范围长度要 +1。
+        final int oldRange = originalMaxY - oldMin + 1;
         // 采样下界没有缩放（调用方用的是 minY 原值），所以新范围也从未缩放的下界算起；
         // 再用 scaleY(oldMin) 会把范围算小，minY 高的装饰密度偏低。
-        final int newRange = scaleY(originalMaxY) - oldMin;
+        final int newRange = scaleY(originalMaxY) - oldMin + 1;
         if (oldRange <= 0 || newRange <= 0) {
             return loops;
         }
@@ -310,8 +315,11 @@ public final class SkyRailwaySupport {
 
                     // 255 那格原来是 RTG 画的表层（因为噪声被放大后它以为这里是山顶），
                     // 现在它变成了山体内部，换成石头。
-                    // 必须放在填充层之后写 —— 否则 h 在 256~258 时会被 h-3..h-1 覆盖成 filler。
-                    ExtendedChunkAPI.setBlockState(chunk, x, VANILLA_MAX_Y - 1, z, stone, skyLight);
+                    // 但只在它确实不属于填充层时才写：h = 256~258 时 255 落在 h-3..h-1 里，
+                    // 应该由 filler 覆盖（否则表层正下方会冒出石头层 / filler 夹心）。
+                    if (h - 3 > VANILLA_MAX_Y - 1) {
+                        ExtendedChunkAPI.setBlockState(chunk, x, VANILLA_MAX_Y - 1, z, stone, skyLight);
+                    }
 
                     // h 是表层
                     ExtendedChunkAPI.setBlockState(chunk, x, h, z, top, skyLight);
