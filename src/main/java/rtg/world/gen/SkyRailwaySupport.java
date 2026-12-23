@@ -148,13 +148,26 @@ public final class SkyRailwaySupport {
     }
 
     /**
-     * 采样范围扩大后按比例补回循环次数（从 0 开始取样的情况）。
+     * 采样范围扩大后按比例补回循环次数（从 0 开始、用 {@code rand.nextInt(maxY)} 半开区间的情况）。
      *
      * <p>命中概率 ∝ loops / range。range 从 255 变成 448 时，
      * loops 也要乘 448/255，否则低海拔的密度会跟着掉。
+     *
+     * <p><b>注意</b>：{@code nextInt(max)} 的取值是 {@code 0..max-1}，共 {@code max} 个，
+     * 所以比例用 {@code scaleY(max) / max}，<b>不要</b> +1 —— +1 是闭区间
+     * {@code getRangedRandom} 的算法（见三参数版）。
      */
     public static int decoLoops(final int loops, final int originalMaxY) {
-        return decoLoops(loops, 0, originalMaxY);
+        final int max = WorldHeightAPI.getMaxY();
+        if (max <= VANILLA_MAX_Y || loops <= 0) {
+            return loops;
+        }
+        final int oldRange = originalMaxY;
+        final int newRange = scaleY(originalMaxY);
+        if (oldRange <= 0 || newRange <= 0) {
+            return loops;
+        }
+        return Math.max(1, Math.round(loops * (newRange / (float) oldRange)));
     }
 
     /**
