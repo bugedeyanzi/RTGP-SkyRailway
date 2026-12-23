@@ -42,9 +42,9 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.5.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.5/RTGP-SkyRailway-1.12.2-9.1.0-0.5.5.jar)** · 2,373,175 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
+> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.6/RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar)** · 2,373,230 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ✅ **0.5.3 已通过（Outlands 0.13.2，2026-12-20）；0.5.4 / 0.5.5 为清理与边界修复版，代码路径未变** |
+> | 实机测试 | ✅ **0.5.3 已通过（Outlands 0.13.2，2026-12-20）；0.5.4 / 0.5.5 / 0.5.6 为清理与边界修复版，代码路径未变** |
 > | 代码审查 | ❌ 未做 |
 > | 适用版本 | Minecraft 1.12.2 + **Outlands 2026-11-11 及以后 / Cleanroom 0.3.0 - 0.6.13**；Cleanroom 0.7.0 及以后无法启用此 mod |
 > | 道路网络 | ❌ **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码——跨海桥段观感不够，不适合直接内置 |
@@ -195,7 +195,7 @@ modid 都是 `rtg`，不能共存。
 
 ### 3. 放 jar
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.5.5.jar` 放进 `mods`。
+`RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar` 放进 `mods`。
 
 > Cleanroom 0.7.0 及以后**无法启用此 mod**（日志打 4 行说明，游戏照常运行，不崩）。支持范围见最上面。
 
@@ -479,7 +479,7 @@ Same modid (`rtg`); they cannot coexist.
 
 ### 3. Drop the jar in
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.5.5.jar` goes into `mods`.
+`RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar` goes into `mods`.
 
 > On Cleanroom 0.7.0 or newer this mod **cannot be enabled** (it prints 4 log lines and the game keeps running - no crash). See the supported-versions block at the top.
 
@@ -530,7 +530,7 @@ drops the threshold to **200.5**, and every summit above that height is flattene
 
 | Item | Status |
 |---|---|
-| In-game testing | **0.5.3 passed.** Launches, loads a world and reaches the 448 height limit on Outlands 0.13.2; 0.5.4 and 0.5.5 are cleanup / boundary-fix releases with no code-path changes |
+| In-game testing | **0.5.3 passed.** Launches, loads a world and reaches the 448 height limit on Outlands 0.13.2; 0.5.4, 0.5.5 and 0.5.6 are cleanup / boundary-fix releases with no code-path changes |
 | Road network | **Not built in.** The ancient-road system is kept only on the `feature/roads` branch; all road code was removed from the main line in 0.5.3. The sea-bridge visuals were not good enough to ship |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
 | Structures | Still 0..255. Mineshafts, villages, strongholds and temples all place through the primer |
