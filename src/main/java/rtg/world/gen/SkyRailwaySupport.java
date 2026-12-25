@@ -37,15 +37,17 @@ import rtg.api.world.biome.IRealisticBiome;
  * 系统属性（加在 JVM 参数里）：
  * <ul>
  *   <li>{@code -Drtg.highworld.anchor=63} 从哪个高度开始放大</li>
- *   <li>{@code -Drtg.highworld.scale=2.0} 放大倍数（对应 max_world_y=448）</li>
+ *   <li>{@code -Drtg.highworld.scale=2.85} 放大倍数（默认把 174 的原始山顶放大到约 380）</li>
+ *   <li>{@code -Drtg.highworld.softCap=380} 软上限：超过它之后把增量按 softFactor 压缩</li>
+ *   <li>{@code -Drtg.highworld.softFactor=0.35} 软上限之上的压缩系数（1 = 不压缩）</li>
+ *   <li>{@code -Drtg.highworld.biomeZoom=2} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
  * </ul>
  *
- * <p><b>两个默认值必须成对使用。</b>放大公式是 {@code anchor + (h - anchor) * scale}，
- * 只要某个原始高度算出来的结果超过 {@code maxY}，{@link #fillExtended} 就会把它夹到
- * {@code maxY - 1}，于是那一整片地形塌成同一高度的平台。以 anchor=63、maxY=448 计算，
- * 夹取阈值是 {@code 63 + (448 - 63) / 2.0 = 255.5}，而 RTG 的 {@code mountainCap}
- * 把峰值压到 220 上下，永远不会越界。若把 scale 调回 2.8，阈值降到 200.5，
- * 超过这个高度的山顶就会被削平成 447 的台地。
+ * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.7 起 scale 默认 2.85：
+ * RTG 原始 174 的山顶 → 63 + 111 × 2.85 ≈ 380。若只做线性放大，原始 198 以上的山会
+ * 撞上 maxY-1（447）被削成平台；所以超过 softCap（默认 380）的部分再乘 softFactor
+ * （默认 0.35）向 447 收：原始 220 → 63 + 157 × 2.85 = 510 → 380 + 130 × 0.35 ≈ 425，
+ * 仍是渐变的尖峰，不会出现平顶。
  */
 public final class SkyRailwaySupport {
 
@@ -55,9 +57,42 @@ public final class SkyRailwaySupport {
     private static final float ANCHOR =
         Float.parseFloat(System.getProperty("rtg.highworld.anchor", "63"));
     private static final float SCALE =
-        Float.parseFloat(System.getProperty("rtg.highworld.scale", "2.0"));
+        Float.parseFloat(System.getProperty("rtg.highworld.scale", "2.85"));
+    /** 软上限：放大值超过它之后，增量按 {@link #SOFT_FACTOR} 压缩，避免撞 447 变成平顶。 */
+    private static final float SOFT_CAP =
+        Float.parseFloat(System.getProperty("rtg.highworld.softCap", "380"));
+    /** 软上限之上的压缩系数（1 = 不压缩）。 */
+    private static final float SOFT_FACTOR =
+        Float.parseFloat(System.getProperty("rtg.highworld.softFactor", "0.35"));
+    /**
+     * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
+     * 每多一层 = 群系线性 ×2（面积 ×4）；默认 2 → 线性 ×4、面积 ×16。
+     * 由 {@code EventHandlerCommon#onBiomeSize} 在 {@code WorldTypeEvent.BiomeSize} 里使用；0 = 关闭。
+     */
+    public static final int BIOME_EXTRA_ZOOMS =
+        Integer.parseInt(System.getProperty("rtg.highworld.biomeZoom", "2"));
 
     private SkyRailwaySupport() {
+    }
+
+    /**
+     * 统一的高度放大公式：{@code anchor + (h - anchor) * scale}，超过 softCap 的部分
+     * 再乘 softFactor，最后夹到 maxY-1。所有高度换算（scaledCopy / scaledHeight /
+     * scaleY）都走这里，保证三处结果一致。
+     */
+    private static float scaleValue(final float h) {
+        if (h <= ANCHOR) {
+            return h;
+        }
+        float v = ANCHOR + (h - ANCHOR) * SCALE;
+        if (v > SOFT_CAP) {
+            v = SOFT_CAP + (v - SOFT_CAP) * SOFT_FACTOR;
+        }
+        final float limit = WorldHeightAPI.getMaxY() - 1;
+        if (v > limit) {
+            v = limit;
+        }
+        return v;
     }
 
     /** 诊断日志：第一次调用记一条，第一次 active 再记一条（避免只看到非扩展世界的记录）。 */
@@ -124,12 +159,7 @@ public final class SkyRailwaySupport {
         if (y <= ANCHOR) {
             return y;
         }
-        final int scaled = Math.round(ANCHOR + (y - ANCHOR) * SCALE);
-        final int limit = max - 1;
-        if (scaled > limit) {
-            return limit;
-        }
-        return Math.max(0, scaled);
+        return Math.max(0, Math.round(scaleValue(y)));
     }
 
     /**
@@ -144,7 +174,11 @@ public final class SkyRailwaySupport {
         if (y <= ANCHOR) {
             return y;
         }
-        return ANCHOR + (y - ANCHOR) / SCALE;
+        if (y <= SOFT_CAP || SOFT_FACTOR <= 0f) {
+            return ANCHOR + (y - ANCHOR) / SCALE;
+        }
+        // 软上限之上：先抵消 softFactor 的压缩，再按 SCALE 反推原始高度。
+        return ANCHOR + (SOFT_CAP + (y - SOFT_CAP) / SOFT_FACTOR - ANCHOR) / SCALE;
     }
 
     /**
@@ -226,14 +260,8 @@ public final class SkyRailwaySupport {
      */
     public static float[] scaledCopy(final float[] noise) {
         final float[] out = new float[noise.length];
-        final int limit = WorldHeightAPI.getMaxY() - 1;
         for (int i = 0; i < noise.length; i++) {
-            final float h = noise[i];
-            float v = (h > ANCHOR) ? ANCHOR + (h - ANCHOR) * SCALE : h;
-            if (v > limit) {
-                v = limit;
-            }
-            out[i] = v;
+            out[i] = scaleValue(noise[i]);
         }
         return out;
     }
@@ -250,12 +278,7 @@ public final class SkyRailwaySupport {
         if (max <= VANILLA_MAX_Y) {
             return raw;
         }
-        float v = (raw > ANCHOR) ? ANCHOR + (raw - ANCHOR) * SCALE : raw;
-        final float limit = max - 1;
-        if (v > limit) {
-            v = limit;
-        }
-        return v;
+        return scaleValue(raw);
     }
 
     /**

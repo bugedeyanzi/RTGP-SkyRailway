@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.7 —— 山更高、群系更大（0.5.6 实机通过后）
+
+0.5.6 实机（Outlands 0.13.2）通过：`height probe` 全部正常（`active=true`、`maxY=448`），最高山 285，448 边界可用。本版按主人要求把地形尺度整体放大：
+
+- **山抬到 ~380**：`rtg.highworld.scale` 默认 2.0 → **2.85**（`63 + (h−63)×2.85`；实测 174 的原始山顶 → 380）。为免原始 198 以上的山撞上 447 被削成平顶，新增 **软上限**：放大值超过 `softCap`（默认 380）的部分再乘 `softFactor`（默认 0.35）向 447 收（原始 220 → ≈425，仍是尖峰）。新属性：`-Drtg.highworld.softCap=380`、`-Drtg.highworld.softFactor=0.35`。
+- **群系线性 ×4（面积 ×16）**：监听 Forge 的 `WorldTypeEvent.BiomeSize`，给 RTG 世界的 GenLayer zoom 链 **+2 层**（等同「大型生物群系」倍率）。整条 GenLayer 链共享，BoP 等 mod 的群系一起变大。新属性：`-Drtg.highworld.biomeZoom=2`（每层线性 ×2，0 = 关闭）。
+- 高度换算三处（`scaledCopy` / `scaledHeight` / `scaleY`）统一走新的 `scaleValue`，`unscaleY` 同步支持分段反推。
+- 版本号 9.1.0-0.5.6 → 9.1.0-0.5.7
+- 未实机测试（改动只涉及高度映射与群系层数，链路未变）。
+
 ## 0.5.6 —— 0.5.5 复审修复
 
 来源：`RTGP-SkyRailway-0.5.5-代码复审.md`（1 条新问题，低优先级；4 条仍开放）

@@ -4,7 +4,7 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
-本文档随代码版本维护，最后同步：**0.5.3**（2026-12-20）。
+本文档随代码版本维护，最后同步：**0.5.7**（2026-12-26）。
 
 ---
 
@@ -73,9 +73,12 @@
 | `buildHeight()` | 生成器可用的最高 Y（替代写死的 255） |
 | `SkyRailwayCaves.carve(...)` | **新增类**。扩展段的三维噪声洞穴雕刻，见第五节 |
 
-参数走系统属性：`-Drtg.highworld.anchor=63`、`-Drtg.highworld.scale=2.0`。
+参数走系统属性：`-Drtg.highworld.anchor=63`、`-Drtg.highworld.scale=2.85`、
+`-Drtg.highworld.softCap=380`、`-Drtg.highworld.softFactor=0.35`、`-Drtg.highworld.biomeZoom=2`。
 
-**这两个默认值和 `max_world_y=448` 是配套的**，改成别的组合会导致山峰被削平，见第六节 6.1。
+0.5.7 起放大公式带有**软上限**：`anchor + (h−anchor)×scale` 超过 `softCap` 之后，增量乘 `softFactor`
+再向 `maxY−1` 收。实现集中在 `scaleValue(float)`，`scaledCopy` / `scaledHeight` / `scaleY` 共用，
+`unscaleY` 分段反推。见第六节 6.6。
 
 ### 3.2 `rtg/world/gen/ChunkGeneratorRTG.java` —— 3 处接入
 
@@ -89,6 +92,15 @@
 
 加 `implements IExtendedHeightWorldType`（CaveBiomesAPI 的标记接口）。
 没它 `WorldHeightAPI.usesExtendedHeight()` 恒为 false，区块仍按 0..256 处理。
+
+### 3.4 群系放大（0.5.7）
+
+`rtg/event/EventHandlerCommon.java` 新增 `@SubscribeEvent onBiomeSize(WorldTypeEvent.BiomeSize)`：
+RTG 世界类型（`instanceof WorldTypeRTG`）时，把 `GenLayer.getModdedBiomeSize` 的返回值
++ `SkyRailwaySupport.BIOME_EXTRA_ZOOMS`（默认 2）。每 +1 层 = 群系线性 ×2、面积 ×4
+（默认 2 → 线性 ×4、面积 ×16，等同「大型生物群系」倍率）。整条 GenLayer 链所有群系共用，
+BoP 等 mod 的群系一起变大。属性：`-Drtg.highworld.biomeZoom=2`（0 = 关闭）。
+事件在 `MinecraftForge.TERRAIN_GEN_BUS` 上（EventHandlerCommon 已注册该 bus）。
 
 ---
 
@@ -305,6 +317,14 @@ README / 测试手册里的示例数值同步改为 297（180 峰）与 377（22
 
 当前所有群系的 `setStrengthFactor` 取值都是整数（1/2/3/4/6/8/12/15），实际不会触发；
 但为了语义完全等价，统一改为 `(int) Math.ceil(this.strengthFactor)`。
+
+### 6.6 0.5.7：scale 2.0 → 2.85 + 软上限
+
+0.5.6 实测最高山 285（原始 174）后，主人要求把山抬到 ~380。`scale` 默认改 **2.85**，
+不加处理的话原始 198 以上的山会撞 447 夹成平台（6.1 的老问题放大）。
+于是加**软上限**：超过 `softCap`（默认 380）的放大值按 `softFactor`（默认 0.35）压缩再夹 447。
+174 → 380；220 → 63+157×2.85=510 → 380+130×0.35≈425（仍是渐变尖峰）。
+`unscaleY` 同步改为分段反推。
 
 ---
 

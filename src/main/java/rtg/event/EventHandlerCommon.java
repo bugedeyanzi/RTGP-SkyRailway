@@ -26,6 +26,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate;
 import net.minecraftforge.event.terraingen.SaplingGrowTreeEvent;
+import net.minecraftforge.event.terraingen.WorldTypeEvent;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -48,6 +49,7 @@ import rtg.api.world.gen.feature.tree.rtg.TreeRTGRhizophoraMucronata;
 import rtg.api.world.gen.feature.tree.rtg.TreeRTGSalixMyrtilloides;
 import rtg.api.world.gen.feature.tree.rtg.RTGSaplingManager;
 import rtg.api.world.gen.feature.tree.rtg.TreeDensityLimiter;
+import rtg.world.WorldTypeRTG;
 import rtg.world.biome.BiomeProviderRTG;
 import rtg.world.gen.ChunkGeneratorRTG;
 
@@ -61,6 +63,19 @@ public final class EventHandlerCommon
     public static void init() {
         MinecraftForge.TERRAIN_GEN_BUS.register(EventHandlerCommon.class);
         MinecraftForge.EVENT_BUS.register(EventHandlerCommon.class);
+    }
+
+    /**
+     * 群系放大：{@code GenLayer.initializeAllBiomeGenerators} 建群系链时会问
+     * {@code getModdedBiomeSize(worldType, 原版群系规模)}（默认 4，大型生物群系 6）。
+     * 这里返回的层数每 +1，群系线性尺寸 ×2、面积 ×4。整条 GenLayer 链是所有群系共用的，
+     * BoP 等 mod 的群系也一起变大。只对 RTG 世界类型生效（其他世界不动）。
+     */
+    @SubscribeEvent
+    public static void onBiomeSize(final WorldTypeEvent.BiomeSize event) {
+        if (event.getWorldType() instanceof WorldTypeRTG && rtg.world.gen.SkyRailwaySupport.BIOME_EXTRA_ZOOMS > 0) {
+            event.setNewSize(event.getNewSize() + rtg.world.gen.SkyRailwaySupport.BIOME_EXTRA_ZOOMS);
+        }
     }
 
     private static boolean alreadyFixing = false;
