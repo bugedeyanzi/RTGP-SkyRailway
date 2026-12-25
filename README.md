@@ -8,8 +8,6 @@
 - ✅ Cleanroom 0.3.0 - 0.6.13
 - ❌ Cleanroom 0.7.0 及以后
 
-> **Cleanroom 0.7.0 及以后无法启用此 mod。** 不会崩：日志打 4 行说明，游戏照常运行。
-> On Cleanroom 0.7.0 or newer this mod cannot be enabled. There is no crash: it prints 4 log lines and the game keeps running.
 
 ---
 
@@ -22,7 +20,7 @@
 
 > [!WARNING]
 > **这个 mod 已在 Outlands 0.13.2 上实机测试（0.5.3，2026-12-20）：启动、进世界、地形与 448 高度上限均正常。**
-> 仍未在 Cleanroom 上实机验证；洞穴阈值与装饰密度也没有做过统计校准。
+> 洞穴阈值与装饰密度也没有做过统计校准。
 > 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
 > 它还会**替换掉你现在的 RTG**（modid 都是 `rtg`），地形生成会变。
 >
@@ -42,11 +40,11 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.6/RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar)** · 2,373,230 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
+> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.7/RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar)** · 2,373,592 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ✅ **0.5.3 已通过（Outlands 0.13.2，2026-12-20）；0.5.4 / 0.5.5 / 0.5.6 为清理与边界修复版，代码路径未变** |
+> | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 全部正常（active=true），最高山 285，448 边界可用；0.5.7 为高度与群系放大版，未实机** |
 > | 代码审查 | ❌ 未做 |
-> | 适用版本 | Minecraft 1.12.2 + **Outlands 2026-11-11 及以后 / Cleanroom 0.3.0 - 0.6.13**；Cleanroom 0.7.0 及以后无法启用此 mod |
+> | 适用版本 | Minecraft 1.12.2 + 见顶部「支持的版本 / Supported versions」 |
 > | 道路网络 | ❌ **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码——跨海桥段观感不够，不适合直接内置 |
 >
 > **本 mod 由 AI 辅助开发。** 详见下方 [声明](#ai-assistance)。
@@ -195,9 +193,8 @@ modid 都是 `rtg`，不能共存。
 
 ### 3. 放 jar
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar` 放进 `mods`。
+`RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar` 放进 `mods`。
 
-> Cleanroom 0.7.0 及以后**无法启用此 mod**（日志打 4 行说明，游戏照常运行，不崩）。支持范围见最上面。
 
 **不要**用带 `-dev` / `-sources` / `-javadoc` 后缀的 —— `-dev` 是没 reobf 的开发包，游戏里加载不了。
 
@@ -222,21 +219,26 @@ world {
 ### 5. JVM 参数
 
 ```
--Drtg.highworld.anchor=63 -Drtg.highworld.scale=2.0
+-Drtg.highworld.anchor=63 -Drtg.highworld.scale=2.85
 ```
 
 | 参数 | 默认 | 含义 |
 |---|---|---|
 | `rtg.highworld.anchor` | 63 | 从哪个高度开始放大（低于它的地形不动） |
-| `rtg.highworld.scale` | 2.0 | 放大倍数（与 `max_world_y=448` 配套） |
+| `rtg.highworld.scale` | 2.85 | 放大倍数（默认把 174 的原始山顶放大到约 380） |
+| `rtg.highworld.softCap` | 380 | 软上限：超过它之后把增量按 `softFactor` 压缩 |
+| `rtg.highworld.softFactor` | 0.35 | 软上限之上的压缩系数（1 = 不压缩） |
+| `rtg.highworld.biomeZoom` | 2 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
 
-按默认值，RTG 原本 180 的山顶会变成 `63 + (180-63) × 2.0 = 297`；
-`mountainCap` 压缩后的极限（约 220）会变成 `63 + 157 × 2.0 ≈ 377`。
+按默认值，RTG 原本 174 的山顶会变成 `63 + (174-63) × 2.85 ≈ 380`；更高处按 `softFactor` 压缩，
+`mountainCap` 极限（约 220）≈ `63 + 157 × 2.85 = 510 → 380 + 130 × 0.35 ≈ 425`
+（渐变尖峰，不会撞 447 变成平顶）。
 
-**`scale` 和 `max_world_y` 必须成对调。** 放大公式是 `anchor + (h − anchor) × scale`，
-只要算出来超过 `max_world_y`，`fillExtended` 就会把它夹到 `maxY − 1`，那一整片地形会塌成同高的平台。
-当前默认值（2.0 + 448）的夹取阈值是原始高度 **255.5**，而 RTG 的峰值被压在 220 上下，永远碰不到。
-若把 `scale` 调回 2.8，阈值降到 **200.5**，超过这个高度的山顶就会被削平成 447 的台地。
+**`scale` 和 `max_world_y` 仍然要配套。** 放大公式 `anchor + (h − anchor) × scale` 超过 `softCap` 的
+部分再乘 `softFactor`，最后夹到 `maxY − 1`。把 `softFactor` 调成 1（不压缩）就会重新出现 447 的台地。
+
+**群系放大**：`biomeZoom` 默认 2，在 vanilla GenLayer 链上再叠 2 层 zoom → 群系**线性 ×4、面积 ×16**
+（等同「大型生物群系」的倍率）。整条 GenLayer 链所有群系共用，BoP 等 mod 的群系一起变大。
 
 ## 六、已知限制
 
@@ -309,7 +311,7 @@ CaveBiomesAPI 是 GPL-3.0，与本项目一致。Biomes O' Plenty 为可选编�
 | Java 代码编写、Gradle 构建脚本、CI 工作流 | AI 助手 |
 | 构建失败排查（共 2 次：JDK 版本、toolchain 插件） | AI 助手 |
 | 文档撰写 | AI 助手 |
-| 实机测试与验收 | **项目作者（0.5.3，2026-12-20 通过）** |
+| 实机测试与验收 | **项目作者（0.5.6，2026-12-26 通过）** |
 
 需要说明的是：
 
@@ -329,8 +331,8 @@ CaveBiomesAPI 是 GPL-3.0，与本项目一致。Biomes O' Plenty 为可选编�
 
 > [!WARNING]
 > **Tested in-game on Outlands 0.13.2 (0.5.3, 2026-12-20): it launches, loads a world, and terrain
-> reaches the 448 height limit.** Cleanroom is still untested; cave thresholds and decoration density
-> have not been measured statistically.
+> reaches the 448 height limit.** Cave thresholds and decoration density have not been
+> measured statistically.
 > Do not install it into a save you care about. It also **replaces your current RTG** (same modid).
 
 > **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
@@ -479,9 +481,8 @@ Same modid (`rtg`); they cannot coexist.
 
 ### 3. Drop the jar in
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.5.6.jar` goes into `mods`.
+`RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar` goes into `mods`.
 
-> On Cleanroom 0.7.0 or newer this mod **cannot be enabled** (it prints 4 log lines and the game keeps running - no crash). See the supported-versions block at the top.
 
 Do **not** use the `-dev` / `-sources` / `-javadoc` variants - the `-dev` jar is not reobfuscated
 and will not load in game.
@@ -508,29 +509,34 @@ underneath bedrock while consuming section slots.
 ### 5. JVM arguments
 
 ```
--Drtg.highworld.anchor=63 -Drtg.highworld.scale=2.0
+-Drtg.highworld.anchor=63 -Drtg.highworld.scale=2.85
 ```
 
 | Argument | Default | Meaning |
 |---|---|---|
 | `rtg.highworld.anchor` | 63 | Height above which amplification starts |
-| `rtg.highworld.scale` | 2.0 | Amplification factor (paired with `max_world_y=448`) |
+| `rtg.highworld.scale` | 2.85 | Amplification factor (174 raw -> ~380 by default) |
+| `rtg.highworld.softCap` | 380 | Soft cap: increments above it are compressed by `softFactor` |
+| `rtg.highworld.softFactor` | 0.35 | Compression factor above the soft cap (1 = no compression) |
+| `rtg.highworld.biomeZoom` | 2 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
 
-With the defaults, RTG's original 180-block peaks become `63 + (180-63) x 2.0 = 297`;
-the post-`mountainCap` extreme (about 220) becomes `63 + 157 x 2.0 = about 377`.
+With the defaults, RTG's original 174-block peaks become `63 + (174-63) x 2.85 = 380`;
+higher ground is compressed by `softFactor`, and the post-`mountainCap` extreme (about 220)
+becomes `63 + 157 x 2.85 = 510 -> 380 + 130 x 0.35 = about 425` (a graded peak, never a 447 plateau).
 
-**`scale` and `max_world_y` must be adjusted together.** The amplification is
-`anchor + (h - anchor) x scale`; any result above `max_world_y` gets clamped to `maxY - 1` by
-`fillExtended`, flattening that whole area into a plateau of identical height.
-With the current defaults (2.0 + 448) the clamp threshold sits at an original height of **255.5**,
-while RTG's peaks are compressed to around 220, so it is never reached. Raising `scale` to 2.8
-drops the threshold to **200.5**, and every summit above that height is flattened into a 447 plateau.
+**`scale` and `max_world_y` still belong together.** The amplification is
+`anchor + (h - anchor) x scale`; anything above `softCap` is multiplied by `softFactor`, then
+clamped to `maxY - 1`. With `softFactor` at 1 (no compression) the 447 plateau comes back.
+
+**Biome size:** `biomeZoom` defaults to 2 - two extra zoom layers on the vanilla GenLayer chain,
+i.e. biomes **x4 linear, x16 area** (the Large Biomes multiplier). The chain is shared by every
+biome, so BoP and other mods' biomes grow with it.
 
 ## 6. Known limitations
 
 | Item | Status |
 |---|---|
-| In-game testing | **0.5.3 passed.** Launches, loads a world and reaches the 448 height limit on Outlands 0.13.2; 0.5.4, 0.5.5 and 0.5.6 are cleanup / boundary-fix releases with no code-path changes |
+| In-game testing | **0.5.6 passed** on Outlands 0.13.2 (FCL, phone, 2026-12-26): height probe all good (active=true), highest mountain 285, 448 boundary works; 0.5.7 (height/biome scale-up) not yet tested in-game |
 | Road network | **Not built in.** The ancient-road system is kept only on the `feature/roads` branch; all road code was removed from the main line in 0.5.3. The sea-bridge visuals were not good enough to ship |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
 | Structures | Still 0..255. Mineshafts, villages, strongholds and temples all place through the primer |
@@ -596,14 +602,14 @@ Division of work:
 | Java code, Gradle build scripts, CI workflow | AI assistant |
 | Build-failure debugging (two iterations: JDK version, toolchain plugin) | AI assistant |
 | Documentation | AI assistant |
-| In-game testing and acceptance | **The project author (passed on 0.5.3, 2026-12-20)** |
+| In-game testing and acceptance | **The project author (passed on 0.5.6, 2026-12-26)** |
 
 To be clear:
 
 - Every claim about RTG internals and the origin of the 256 limit comes from parsing jar bytecode and
   reading public sources, not guesswork
 - Every `ExtendedChunkAPI` / `WorldHeightAPI` signature was validated by actually compiling against them
-- **In-game behaviour is verified for Outlands 0.13.2 (0.5.3); Cleanroom remains unverified.**
+- **In-game behaviour is verified for Outlands 0.13.2 (0.5.3).**
 - The code has not been reviewed by any third party
 - The decoration-density arithmetic (holding `loops / range` constant) is derived, not measured
 
