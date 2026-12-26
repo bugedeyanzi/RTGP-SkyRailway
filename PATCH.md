@@ -346,6 +346,10 @@ simplex（`StretchedSimplexNoise` 包装）与 cellular（lambda）的输入坐�
 - 新文件 `rtg/world/gen/SkyRailwayOres.java`：扩展段 [256, maxY) 补矿（煤/铁/金/红石/钻石/青金石，按每单位高度同密度）；
   `ChunkGeneratorRTG.populate` 的 `rDecorate` 之后调用（`SkyRailwaySupport.isActive` 为真时）。
 
+### 6.10 0.5.12：高海拔补矿缩到煤/铁 ×2
+
+`SkyRailwayOres` 只保留煤、铁；`MOUNTAIN_ORE_MULTIPLIER = 2.0f`（煤 60、铁 120 脉/区块）。金/红石/钻石/青金石移除。
+
 ---
 
 ## 八、这些修正的验证状态

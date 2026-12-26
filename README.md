@@ -19,13 +19,13 @@
 > RTGP-SR = RTGP-SkyRailway, "天路" (the sky road). It means: *we will break through every layer of difficulty and succeed.*
 
 > [!WARNING]
-> **0.5.6 已在 Outlands 0.13.2 实机测试（2026-12-26，FCL 手机）：启动、进世界、`height probe` 正常（active=true）、最高山 285、448 边界正常。0.5.9 实测最高山 310、山偏秃、群系不够大 → 0.5.10 调 scale 4.0 / biomeZoom 4 / 高海拔补矿（未实机）。**
+> **0.5.6 已在 Outlands 0.13.2 实机测试（2026-12-26，FCL 手机）：启动、进世界、`height probe` 正常（active=true）、最高山 285、448 边界正常。0.5.9 实测最高山 310、山偏秃、群系不够大 → 0.5.10 调 scale 4.0 / biomeZoom 4 / 高海拔补矿；0.5.12 高海拔改为只补煤/铁×2（未实机）。**
 > 洞穴阈值与装饰密度也没有做过统计校准。
 > **0.5.6 旧存档 → 0.5.7**：群系 zoom 4→6，新生成区块的群系分布会变、与旧区块会断层；要保留旧布局请加 `-Drtg.highworld.biomeZoom=0`。建议换新世界。
 > 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
 > 它还会**替换掉你现在的 RTG**（modid 都是 `rtg`），地形生成会变。
 >
-> **0.5.6 passed in-game on Outlands 0.13.2 (2026-12-26, FCL phone): height probe OK (active=true), highest mountain 285, 448 boundary works. 0.5.9 tested: highest 310, bald, biomes too small -> 0.5.10 sets scale 4.0 / biomeZoom 4 / high-altitude ores (untested).**
+> **0.5.6 passed in-game on Outlands 0.13.2 (2026-12-26, FCL phone): height probe OK (active=true), highest mountain 285, 448 boundary works. 0.5.9 tested: highest 310, bald, biomes too small -> 0.5.10 sets scale 4.0 / biomeZoom 4 / high-altitude ores; 0.5.12 limits high-altitude ores to coal/iron at 2x (untested).**
 > Cave thresholds and decoration density have not been measured statistically.
 > **Old 0.5.6 saves -> 0.5.7**: the biome zoom changes 4 -> 6, so newly generated chunks get a different biome layout and a seam against old chunks; add `-Drtg.highworld.biomeZoom=0` to keep the old layout. Use a new world.
 > Do not install it into a save you care about unless you accept that it may do nothing at all, or make things worse.
@@ -245,9 +245,9 @@ world {
 **地形横向拉伸（0.5.9）**：`stretch` 默认 2.0 —— RTGWorld 的 simplex / cellular 噪声输入坐标先除以 2，
 地形 / 河流 / 湖泊的波长整体 ×2（山体更宽、坡更缓，高度不变）。1 = 关闭。
 
-**高海拔补矿（0.5.10）**：原版矿石的 y 范围写死在 ≤128（煤 128、铁 64、钻石 16 …），256 以上的山体
-原本是纯石头。现在把煤 / 铁 / 金 / 红石 / 钻石 / 青金石按「每单位高度同密度」复制到 `[256, maxY)` 段
-（计数 = 原版计数 × 扩展段高度 / 原版带宽）。
+**高海拔补矿（0.5.12）**：原版矿石的 y 范围写死在 ≤128（煤 128、铁 64、钻石 16 …），256 以上的山体
+原本是纯石头。现在高山上**只补煤和铁**（其他矿不在山上生成），并且比地下更密（原版每单位高度密度 ×2）
+—— 煤 60 脉/区块、铁 120 脉/区块，y 在 `[256, maxY)` 均匀取。
 
 ## 六、已知限制
 
@@ -549,9 +549,9 @@ biome, so BoP and other mods' biomes grow with it.
 inputs are divided by 2, so terrain / river / lake wavelengths are doubled (wider mountains, gentler
 slopes, same heights). 1 = off.
 
-**High-altitude ores (0.5.10):** vanilla ore bands stop at y 128 (coal 128, iron 64, diamond 16 ...), so the 256+ band was pure stone.
-Coal / iron / gold / redstone / diamond / lapis are now copied into `[256, maxY)` at equal per-height density
-(count = vanilla count x band height / vanilla range).
+**High-altitude ores (0.5.12):** vanilla ore bands stop at y 128 (coal 128, iron 64, diamond 16 ...), so the 256+ band was pure stone.
+Now only **coal and iron** are added up high (no other ores on mountains), at **2x** the vanilla per-height density
+- coal 60 veins/chunk, iron 120 veins/chunk, y uniform in `[256, maxY)`.
 
 ## 6. Known limitations
 
