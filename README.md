@@ -19,14 +19,15 @@
 > RTGP-SR = RTGP-SkyRailway, "天路" (the sky road). It means: *we will break through every layer of difficulty and succeed.*
 
 > [!WARNING]
-> **这个 mod 已在 Outlands 0.13.2 上实机测试（0.5.3，2026-12-20）：启动、进世界、地形与 448 高度上限均正常。**
+> **0.5.6 已在 Outlands 0.13.2 实机测试（2026-12-26，FCL 手机）：启动、进世界、`height probe` 正常（active=true）、最高山 285、448 边界正常。0.5.7 / 0.5.8 未实机。**
 > 洞穴阈值与装饰密度也没有做过统计校准。
+> **0.5.6 旧存档 → 0.5.7**：群系 zoom 4→6，新生成区块的群系分布会变、与旧区块会断层；要保留旧布局请加 `-Drtg.highworld.biomeZoom=0`。建议换新世界。
 > 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
 > 它还会**替换掉你现在的 RTG**（modid 都是 `rtg`），地形生成会变。
 >
-> **This mod has not been tested in-game.**
-> Only three things are verified: it compiles, the bytecode is Java 8, and the class references resolve.
-> Whether it launches, whether terrain actually exceeds 256, whether decoration crashes - none of that is known.
+> **0.5.6 passed in-game on Outlands 0.13.2 (2026-12-26, FCL phone): launches, loads a world, height probe OK (active=true), highest mountain 285, 448 boundary works. 0.5.7 / 0.5.8 are not yet tested in-game.**
+> Cave thresholds and decoration density have not been measured statistically.
+> **Old 0.5.6 saves -> 0.5.7**: the biome zoom changes 4 -> 6, so newly generated chunks get a different biome layout and a seam against old chunks; add `-Drtg.highworld.biomeZoom=0` to keep the old layout. Use a new world.
 > Do not install it into a save you care about unless you accept that it may do nothing at all, or make things worse.
 > It also **replaces your current RTG** (same modid `rtg`).
 
@@ -42,8 +43,8 @@
 > |---|---|
 > | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.7/RTGP-SkyRailway-1.12.2-9.1.0-0.5.7.jar)** · 2,373,592 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 全部正常（active=true），最高山 285，448 边界可用；0.5.7 为高度与群系放大版，未实机** |
-> | 代码审查 | ❌ 未做 |
+> | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 全部正常（active=true），最高山 285，448 边界可用；0.5.7 高度与群系放大、0.5.8 复审修复，均未实机** |
+> | 代码审查 | ✅ 有：0.5.7 复审 6 条（0.5.8 已修） |
 > | 适用版本 | Minecraft 1.12.2 + 见顶部「支持的版本 / Supported versions」 |
 > | 道路网络 | ❌ **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码——跨海桥段观感不够，不适合直接内置 |
 >
@@ -232,7 +233,7 @@ world {
 
 按默认值，RTG 原本 174 的山顶会变成 `63 + (174-63) × 2.85 ≈ 380`；更高处按 `softFactor` 压缩，
 `mountainCap` 极限（约 220）≈ `63 + 157 × 2.85 = 510 → 380 + 130 × 0.35 ≈ 425`
-（渐变尖峰，不会撞 447 变成平顶）。
+（渐变尖峰；对 RTG 典型 raw≤220 不会碰到 447。原始 raw 超过约 241.4 仍会被夹到 447 硬顶）。
 
 **`scale` 和 `max_world_y` 仍然要配套。** 放大公式 `anchor + (h − anchor) × scale` 超过 `softCap` 的
 部分再乘 `softFactor`，最后夹到 `maxY − 1`。把 `softFactor` 调成 1（不压缩）就会重新出现 447 的台地。
@@ -244,7 +245,8 @@ world {
 
 | 项 | 状态 |
 |---|---|
-| 实机测试 | **已做（0.5.3）**。Outlands 0.13.2 上启动、进世界、地形与 448 高度均正常 |
+| 实机测试 | **0.5.6 已通过**（Outlands 0.13.2，2026-12-26）；0.5.7 / 0.5.8 未实机 |
+| 旧存档升级 | 0.5.6 存档 → 0.5.7：新生成区块按 zoom 6 的群系布局生成，与旧区块会出现断层；`-Drtg.highworld.biomeZoom=0` 可保留旧布局 |
 | 道路网络 | **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码；跨海桥段的观感还不够，不适合直接内置 |
 | 洞穴 | 扩展段用独立的三维噪声雕刻，不是 RTG 原算法，洞形相近但不同；阈值未实机校准 |
 | 结构 | 只在 0..255。矿井 / 村庄 / 要塞 / 神殿的选址与放置都基于 primer |
@@ -330,9 +332,11 @@ CaveBiomesAPI 是 GPL-3.0，与本项目一致。Biomes O' Plenty 为可选编�
 # English
 
 > [!WARNING]
-> **Tested in-game on Outlands 0.13.2 (0.5.3, 2026-12-20): it launches, loads a world, and terrain
-> reaches the 448 height limit.** Cave thresholds and decoration density have not been
-> measured statistically.
+> **0.5.6 passed in-game on Outlands 0.13.2 (2026-12-26, FCL phone): launches, loads a world,
+> height probe OK (active=true), highest mountain 285, 448 boundary works. 0.5.7 / 0.5.8 are not yet tested in-game.**
+> Cave thresholds and decoration density have not been measured statistically.
+> **Old 0.5.6 saves -> 0.5.7**: the biome zoom changes 4 -> 6, so newly generated chunks get a different
+> biome layout and a seam against old chunks; add `-Drtg.highworld.biomeZoom=0` to keep the old layout. Use a new world.
 > Do not install it into a save you care about. It also **replaces your current RTG** (same modid).
 
 > **This mod was developed with AI assistance.** Full disclosure at the [end of this section](#ai-assistance-english).
@@ -522,7 +526,7 @@ underneath bedrock while consuming section slots.
 
 With the defaults, RTG's original 174-block peaks become `63 + (174-63) x 2.85 = 380`;
 higher ground is compressed by `softFactor`, and the post-`mountainCap` extreme (about 220)
-becomes `63 + 157 x 2.85 = 510 -> 380 + 130 x 0.35 = about 425` (a graded peak, never a 447 plateau).
+becomes `63 + 157 x 2.85 = 510 -> 380 + 130 x 0.35 = about 425` (a graded peak; RTG's typical raw <= 220 never reaches 447 - raw above about 241.4 still clamps to the 447 ceiling).
 
 **`scale` and `max_world_y` still belong together.** The amplification is
 `anchor + (h - anchor) x scale`; anything above `softCap` is multiplied by `softFactor`, then
@@ -536,7 +540,8 @@ biome, so BoP and other mods' biomes grow with it.
 
 | Item | Status |
 |---|---|
-| In-game testing | **0.5.6 passed** on Outlands 0.13.2 (FCL, phone, 2026-12-26): height probe all good (active=true), highest mountain 285, 448 boundary works; 0.5.7 (height/biome scale-up) not yet tested in-game |
+| In-game testing | **0.5.6 passed** on Outlands 0.13.2 (FCL, phone, 2026-12-26): height probe all good (active=true), highest mountain 285, 448 boundary works; 0.5.7 (height/biome scale-up) and 0.5.8 (review fixes) not yet tested in-game |
+| Old-save upgrade | A 0.5.6 save opened with 0.5.7+ generates new chunks with the zoom-6 biome layout -> a seam against old chunks; add `-Drtg.highworld.biomeZoom=0` to keep the old layout |
 | Road network | **Not built in.** The ancient-road system is kept only on the `feature/roads` branch; all road code was removed from the main line in 0.5.3. The sea-bridge visuals were not good enough to ship |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
 | Structures | Still 0..255. Mineshafts, villages, strongholds and temples all place through the primer |

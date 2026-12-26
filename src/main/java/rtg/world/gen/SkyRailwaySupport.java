@@ -54,23 +54,67 @@ public final class SkyRailwaySupport {
     /** 原版高度上限。 */
     public static final int VANILLA_MAX_Y = 256;
 
-    private static final float ANCHOR =
-        Float.parseFloat(System.getProperty("rtg.highworld.anchor", "63"));
-    private static final float SCALE =
-        Float.parseFloat(System.getProperty("rtg.highworld.scale", "2.85"));
+    private static final float ANCHOR = floatProperty("rtg.highworld.anchor", 63f);
+    private static final float SCALE = floatProperty("rtg.highworld.scale", 2.85f);
     /** 软上限：放大值超过它之后，增量按 {@link #SOFT_FACTOR} 压缩，避免撞 447 变成平顶。 */
-    private static final float SOFT_CAP =
-        Float.parseFloat(System.getProperty("rtg.highworld.softCap", "380"));
-    /** 软上限之上的压缩系数（1 = 不压缩）。 */
-    private static final float SOFT_FACTOR =
-        Float.parseFloat(System.getProperty("rtg.highworld.softFactor", "0.35"));
+    private static final float SOFT_CAP = floatProperty("rtg.highworld.softCap", 380f);
+    /** 软上限之上的压缩系数；必须在 (0, 1]，越界回落默认值（1 = 不压缩）。 */
+    private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.35f);
     /**
      * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
      * 每多一层 = 群系线性 ×2（面积 ×4）；默认 2 → 线性 ×4、面积 ×16。
      * 由 {@code EventHandlerCommon#onBiomeSize} 在 {@code WorldTypeEvent.BiomeSize} 里使用；0 = 关闭。
+     * 夹在 0..8（再大 zoom 链会指数增长）。
      */
-    public static final int BIOME_EXTRA_ZOOMS =
-        Integer.parseInt(System.getProperty("rtg.highworld.biomeZoom", "2"));
+    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 2);
+
+    /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
+    private static float floatProperty(final String key, final float fallback) {
+        final String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            final float v = Float.parseFloat(raw.trim());
+            if (Float.isNaN(v) || Float.isInfinite(v)) {
+                throw new NumberFormatException("not finite");
+            }
+            return v;
+        } catch (final NumberFormatException e) {
+            rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
+            return fallback;
+        }
+    }
+
+    /** softFactor 必须在 (0, 1]；越界或非法 → 警告并回落默认值。 */
+    private static float softFactorProperty(final String key, final float fallback) {
+        final float v = floatProperty(key, fallback);
+        if (v <= 0f || v > 1f) {
+            rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside (0,1] - using default {}.", key, v, fallback);
+            return fallback;
+        }
+        return v;
+    }
+
+    /** biomeZoom 夹在 0..8；越界 → 警告并夹取，非法 → 警告并回落默认值。 */
+    private static int zoomProperty(final String key, final int fallback) {
+        final String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            final int v = Integer.parseInt(raw.trim());
+            if (v < 0 || v > 8) {
+                final int clamped = Math.max(0, Math.min(8, v));
+                rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 0..8 - clamped to {}.", key, v, clamped);
+                return clamped;
+            }
+            return v;
+        } catch (final NumberFormatException e) {
+            rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
+            return fallback;
+        }
+    }
 
     private SkyRailwaySupport() {
     }
@@ -119,10 +163,31 @@ public final class SkyRailwaySupport {
                         && WorldHeightAPI.usesExtendedHeight(world))
                     + ", maxY=" + WorldHeightAPI.getMaxY()
                     + ", active=" + active);
+                if (active) {
+                    configWarnings();
+                }
             } catch (final Exception | LinkageError ignored) {
             }
         }
         return active;
+    }
+
+    /** 配置自检（只在第一次 active 时打一次，由 isActive 调用，外层已 try/catch）。 */
+    private static void configWarnings() {
+        final int maxY = WorldHeightAPI.getMaxY();
+        if (maxY <= 320) {
+            rtg.api.util.Logger.warn("[RTGP] max_world_y={} (<=320): terrain above {} is clamped flat. "
+                + "Set I:max_world_y=448 in config/cavebiomesapi.cfg for the intended height range.", maxY, maxY - 1);
+        }
+        if (SOFT_CAP > maxY - 1) {
+            rtg.api.util.Logger.warn("[RTGP] softCap={} is above maxY-1={}: heights above {} all clamp to {} (flat plateaus).",
+                SOFT_CAP, maxY - 1, maxY - 1, maxY - 1);
+        }
+        if (BIOME_EXTRA_ZOOMS > 0) {
+            rtg.api.util.Logger.warn("[RTGP] biomeZoom=+{} active: new chunks use the zoomed GenLayer layout. "
+                + "Existing worlds created before 0.5.7 will get different biomes in new chunks; "
+                + "use -Drtg.highworld.biomeZoom=0 to keep the old layout.", BIOME_EXTRA_ZOOMS);
+        }
     }
 
     /**

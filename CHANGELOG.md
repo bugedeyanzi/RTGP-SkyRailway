@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.8 —— 0.5.7 代码复审修复
+
+来源：`RTGP-SkyRailway-0.5.7-代码复审.md`（6 条：中 2、低 3、Nit 1）
+
+- **发现 4（配置健壮性）**：`rtg.highworld.*` 系统属性改走安全解析 —— 新增 `floatProperty` / `softFactorProperty` / `zoomProperty`：缺失用默认值，解析失败 / 非有限值记一次警告并回落默认值（不再 `NumberFormatException` 静态初始化崩溃）；`softFactor` 限制在 (0,1]、`biomeZoom` 夹到 0..8，越界警告并修正。
+- **发现 3（文档 + 自检）**：README 的「不会撞 447」加限定条件（对 RTG 典型 raw≤220 成立；raw 约 >241.4 仍会夹到 447 硬顶）。首次 active 时自检并警告：`max_world_y ≤ 320`、`softCap > maxY−1`、`biomeZoom > 0`（提示旧世界新块群系会变与 `-Drtg.highworld.biomeZoom=0`）。
+- **发现 1（旧存档兼容，文档）**：README 警告块与已知限制加「0.5.6 旧存档 → 0.5.7：新块群系布局变（zoom 4→6），要旧布局加 `-Drtg.highworld.biomeZoom=0`」。默认仍为 2（big biome 要默认开）。
+- **发现 5.1**：`WorldGenPond` 的 257 硬编码改为 `SkyRailwaySupport.buildHeight()`（高海拔池塘可生成）。
+- **发现 6（Nit）**：README 实机 / 审查状态统一（0.5.6 已通过；0.5.7/0.5.8 未实机；代码审查：0.5.7 复审）。
+- **发现 2（性能）**：仅风险提示，本版未改（待实机测）。
+- 版本号 9.1.0-0.5.7 → 9.1.0-0.5.8
+
 ## 0.5.7 —— 山更高、群系更大（0.5.6 实机通过后）
 
 0.5.6 实机（Outlands 0.13.2）通过：`height probe` 全部正常（`active=true`、`maxY=448`），最高山 285，448 边界可用。本版按主人要求把地形尺度整体放大：

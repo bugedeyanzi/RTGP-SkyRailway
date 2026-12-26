@@ -8,6 +8,7 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.WorldGenerator;
+import rtg.world.gen.SkyRailwaySupport;
 
 import java.util.Random;
 
@@ -134,13 +135,15 @@ public class WorldGenPond extends WorldGenerator {
             }
 
             // now let's get the heights of the edges
-            int[] heightCounts = new int[257];
+            // 0.5.8：数组长度跟着世界高度走（扩展世界 448），不再写死 257。
+            final int heightLimit = SkyRailwaySupport.buildHeight();
+            int[] heightCounts = new int[heightLimit];
             int shoreBlockCount = 0;
             for (i1 = 1; i1 < 15; ++i1) {
                 for (j2 = 1; j2 < 15; ++j2) {
                     if (willBeShore[(i1 * 16 + j2)]) {
                         int topHeight = world.getTopSolidOrLiquidBlock(new BlockPos(x + i1, 0, z + j2)).getY();
-                        if (topHeight < 1 || topHeight > 255) {
+                        if (topHeight < 1 || topHeight >= heightLimit) {
                             return false;//empty or too high column
                         }
                         heightCounts[topHeight] += 1;
@@ -153,8 +156,8 @@ public class WorldGenPond extends WorldGenerator {
             // unless it's more than 1 above the lowest shore level;
             int shoreSoFar = 0;
             int lakeLevel = 0;
-            int bottomBlock = 257;
-            for (int height = 0; height < 257; height++) {
+            int bottomBlock = heightLimit;
+            for (int height = 0; height < heightLimit; height++) {
                 shoreSoFar += heightCounts[height];
                 if (heightCounts[height] > 0) {
                     if (bottomBlock > height) {

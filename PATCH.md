@@ -4,7 +4,7 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
-本文档随代码版本维护，最后同步：**0.5.7**（2026-12-26）。
+本文档随代码版本维护，最后同步：**0.5.8**（2026-12-26）。
 
 ---
 
@@ -325,6 +325,13 @@ README / 测试手册里的示例数值同步改为 297（180 峰）与 377（22
 于是加**软上限**：超过 `softCap`（默认 380）的放大值按 `softFactor`（默认 0.35）压缩再夹 447。
 174 → 380；220 → 63+157×2.85=510 → 380+130×0.35≈425（仍是渐变尖峰）。
 `unscaleY` 同步改为分段反推。
+
+### 6.7 0.5.8：0.5.7 复审修复
+
+- `rtg.highworld.*` 属性安全解析（`floatProperty` / `softFactorProperty` / `zoomProperty`）：非法值警告 + 默认值；`softFactor` ∈ (0,1]、`biomeZoom` ∈ 0..8。
+- 首次 active 的配置自检（`configWarnings`）：`max_world_y ≤ 320`、`softCap > maxY−1`、`biomeZoom>0` 各警告一次。
+- `WorldGenPond` 的 257 硬编码改用 `SkyRailwaySupport.buildHeight()`。
+- README：447 硬顶限定条件 + 旧存档（0.5.6→0.5.7 群系断层）提示 + 状态统一。
 
 ---
 
