@@ -22,8 +22,10 @@ import rtg.api.util.noise.CellularNoise;
 import rtg.api.util.noise.OpenSimplexNoise;
 import rtg.api.util.noise.SimplexNoise;
 import rtg.api.util.noise.SpacedCellularNoise;
+import rtg.api.util.noise.StretchedSimplexNoise;
 import rtg.api.world.gen.RTGChunkGenSettings;
 import rtg.compat.LoaderGate;
+import rtg.world.gen.SkyRailwaySupport;
 
 
 /**
@@ -70,11 +72,16 @@ public final class RTGWorld {
         this.world = world;
         this.generatorSettings = RTGChunkGenSettings.Factory.jsonToFactory(world.getWorldInfo().getGeneratorOptions()).build();
 
+        // 0.5.9：横向拉伸（stretch）。所有 simplex / cellular 噪声的输入坐标先除以 stretch，
+        // 于是地形 / 河流 / 湖泊的波长整体 ×stretch（高度振幅不变）。stretch=1 时原样不包。
+        final float stretch = SkyRailwaySupport.TERRAIN_STRETCH;
         for (int i = 0; i < SIMPLEX_INSTANCE_COUNT; i++) {
-            this.simplexNoiseInstances[i] = new OpenSimplexNoise(this.seed() + i);
+            final SimplexNoise base = new OpenSimplexNoise(this.seed() + i);
+            this.simplexNoiseInstances[i] = stretch == 1f ? base : new StretchedSimplexNoise(base, stretch);
         }
         for (int i = 0; i < CELLULAR_INSTANCE_COUNT; i++) {
-            this.cellularNoiseInstances[i] = new SpacedCellularNoise(this.seed() + i);
+            final CellularNoise base = new SpacedCellularNoise(this.seed() + i);
+            this.cellularNoiseInstances[i] = stretch == 1f ? base : (x, y) -> base.eval2D(x / stretch, y / stretch);
         }
     }
     

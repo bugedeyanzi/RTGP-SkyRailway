@@ -41,6 +41,7 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.softCap=380} 软上限：超过它之后把增量按 softFactor 压缩</li>
  *   <li>{@code -Drtg.highworld.softFactor=0.35} 软上限之上的压缩系数（1 = 不压缩）</li>
  *   <li>{@code -Drtg.highworld.biomeZoom=2} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
+ *   <li>{@code -Drtg.highworld.stretch=2.0} 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.7 起 scale 默认 2.85：
@@ -67,6 +68,12 @@ public final class SkyRailwaySupport {
      * 夹在 0..8（再大 zoom 链会指数增长）。
      */
     public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 2);
+    /**
+     * 地形横向拉伸（0.5.9）：RTGWorld 的所有 simplex / cellular 噪声的输入坐标先除以这个值，
+     * 山体 / 河流 / 湖泊等噪声特征的波长整体 × stretch（高度振幅与噪声值域不变）。
+     * 必须在 1..16；默认 2（山体横向宽 2 倍）；1 = 关闭。
+     */
+    public static final float TERRAIN_STRETCH = stretchProperty("rtg.highworld.stretch", 2.0f);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {
@@ -114,6 +121,16 @@ public final class SkyRailwaySupport {
             rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
             return fallback;
         }
+    }
+
+    /** stretch 必须在 1..16；越界/非法 → 警告并回落默认值。 */
+    private static float stretchProperty(final String key, final float fallback) {
+        final float v = floatProperty(key, fallback);
+        if (v < 1f || v > 16f) {
+            rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 1..16 - using default {}.", key, v, fallback);
+            return fallback;
+        }
+        return v;
     }
 
     private SkyRailwaySupport() {

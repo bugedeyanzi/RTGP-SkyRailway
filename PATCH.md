@@ -4,7 +4,7 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
-本文档随代码版本维护，最后同步：**0.5.8**（2026-12-26）。
+本文档随代码版本维护，最后同步：**0.5.9**（2026-12-26）。
 
 ---
 
@@ -332,6 +332,12 @@ README / 测试手册里的示例数值同步改为 297（180 峰）与 377（22
 - 首次 active 的配置自检（`configWarnings`）：`max_world_y ≤ 320`、`softCap > maxY−1`、`biomeZoom>0` 各警告一次。
 - `WorldGenPond` 的 257 硬编码改用 `SkyRailwaySupport.buildHeight()`。
 - README：447 硬顶限定条件 + 旧存档（0.5.6→0.5.7 群系断层）提示 + 状态统一。
+
+### 6.8 0.5.9：地形横向拉伸
+
+`SkyRailwaySupport.TERRAIN_STRETCH`（`-Drtg.highworld.stretch`，默认 2.0，1..16）→ `RTGWorld` 构造器给
+simplex（`StretchedSimplexNoise` 包装）与 cellular（lambda）的输入坐标 / stretch。
+所有噪声波长（含山体、湖泊、河流、地表细节）整体 ×stretch；高度振幅不变。
 
 ---
 

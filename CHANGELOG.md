@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.9 —— 地形横向拉伸（山体更宽）
+
+- 新增 `rtg.highworld.stretch`（默认 **2.0**，范围 1..16）：`RTGWorld` 的 simplex / cellular 噪声实例套 `StretchedSimplexNoise` 包装，输入坐标先除以 stretch → 地形 / 河流 / 湖泊的横向波长 ×2（山体更宽、坡更缓；高度振幅不变）。1 = 关闭。
+- 新增文件 `rtg/api/util/noise/StretchedSimplexNoise.java`；`RTGWorld` 构造器里包 simplex（10 个）与 cellular（5 个，lambda 包装）。
+- 版本号 9.1.0-0.5.8 → 9.1.0-0.5.9
+
 ## 0.5.8 —— 0.5.7 代码复审修复
 
 来源：`RTGP-SkyRailway-0.5.7-代码复审.md`（6 条：中 2、低 3、Nit 1）
