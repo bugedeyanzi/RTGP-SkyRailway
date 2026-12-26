@@ -37,18 +37,18 @@ import rtg.api.world.biome.IRealisticBiome;
  * 系统属性（加在 JVM 参数里）：
  * <ul>
  *   <li>{@code -Drtg.highworld.anchor=63} 从哪个高度开始放大</li>
- *   <li>{@code -Drtg.highworld.scale=2.85} 放大倍数（默认把 174 的原始山顶放大到约 380）</li>
+ *   <li>{@code -Drtg.highworld.scale=4.0} 放大倍数（默认把 150 的原始山顶放大到约 390）</li>
  *   <li>{@code -Drtg.highworld.softCap=380} 软上限：超过它之后把增量按 softFactor 压缩</li>
- *   <li>{@code -Drtg.highworld.softFactor=0.35} 软上限之上的压缩系数（1 = 不压缩）</li>
- *   <li>{@code -Drtg.highworld.biomeZoom=2} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
+ *   <li>{@code -Drtg.highworld.softFactor=0.2} 软上限之上的压缩系数（1 = 不压缩）</li>
+ *   <li>{@code -Drtg.highworld.biomeZoom=4} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
  *   <li>{@code -Drtg.highworld.stretch=2.0} 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽）</li>
  * </ul>
  *
- * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.7 起 scale 默认 2.85：
- * RTG 原始 174 的山顶 → 63 + 111 × 2.85 ≈ 380。若只做线性放大，原始 198 以上的山会
- * 撞上 maxY-1（447）被削成平台；所以超过 softCap（默认 380）的部分再乘 softFactor
- * （默认 0.35）向 447 收：原始 220 → 63 + 157 × 2.85 = 510 → 380 + 130 × 0.35 ≈ 425，
- * 仍是渐变的尖峰，不会出现平顶。
+ * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
+ * RTG 原始 150 的山顶 → 63 + 87 × 4 ≈ 411 → 经软上限 ≈ 390；174 → 507 → ≈ 405。
+ * 若只做线性放大，超过 198 的山会撞 maxY-1（447）被削成平台；所以超过 softCap（默认 380）
+ * 的部分再乘 softFactor（默认 0.2）向 447 收：220 → 63 + 157 × 4 = 691 → 380 + 311 × 0.2 ≈ 442，
+ * 仍是渐变尖峰（226 以上才会碰 447）。
  */
 public final class SkyRailwaySupport {
 
@@ -56,18 +56,18 @@ public final class SkyRailwaySupport {
     public static final int VANILLA_MAX_Y = 256;
 
     private static final float ANCHOR = floatProperty("rtg.highworld.anchor", 63f);
-    private static final float SCALE = floatProperty("rtg.highworld.scale", 2.85f);
+    private static final float SCALE = floatProperty("rtg.highworld.scale", 4.0f);
     /** 软上限：放大值超过它之后，增量按 {@link #SOFT_FACTOR} 压缩，避免撞 447 变成平顶。 */
     private static final float SOFT_CAP = floatProperty("rtg.highworld.softCap", 380f);
     /** 软上限之上的压缩系数；必须在 (0, 1]，越界回落默认值（1 = 不压缩）。 */
-    private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.35f);
+    private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.2f);
     /**
      * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
-     * 每多一层 = 群系线性 ×2（面积 ×4）；默认 2 → 线性 ×4、面积 ×16。
+     * 每多一层 = 群系线性 ×2（面积 ×4）；默认 4 → 线性 ×16、面积 ×256。
      * 由 {@code EventHandlerCommon#onBiomeSize} 在 {@code WorldTypeEvent.BiomeSize} 里使用；0 = 关闭。
      * 夹在 0..8（再大 zoom 链会指数增长）。
      */
-    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 2);
+    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 4);
     /**
      * 地形横向拉伸（0.5.9）：RTGWorld 的所有 simplex / cellular 噪声的输入坐标先除以这个值，
      * 山体 / 河流 / 湖泊等噪声特征的波长整体 × stretch（高度振幅与噪声值域不变）。

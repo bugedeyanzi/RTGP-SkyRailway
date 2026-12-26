@@ -4,7 +4,7 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
-本文档随代码版本维护，最后同步：**0.5.9**（2026-12-26）。
+本文档随代码版本维护，最后同步：**0.5.10**（2026-12-26）。
 
 ---
 
@@ -338,6 +338,13 @@ README / 测试手册里的示例数值同步改为 297（180 峰）与 377（22
 `SkyRailwaySupport.TERRAIN_STRETCH`（`-Drtg.highworld.stretch`，默认 2.0，1..16）→ `RTGWorld` 构造器给
 simplex（`StretchedSimplexNoise` 包装）与 cellular（lambda）的输入坐标 / stretch。
 所有噪声波长（含山体、湖泊、河流、地表细节）整体 ×stretch；高度振幅不变。
+
+### 6.9 0.5.10：0.5.9 实测反馈三项
+
+- `SCALE` 默认 2.85 → 4.0；`SOFT_FACTOR` 默认 0.35 → 0.2（避免 raw 220 触碰 447）。
+- `BIOME_EXTRA_ZOOMS` 默认 2 → 4（线性 ×16、面积 ×256）。
+- 新文件 `rtg/world/gen/SkyRailwayOres.java`：扩展段 [256, maxY) 补矿（煤/铁/金/红石/钻石/青金石，按每单位高度同密度）；
+  `ChunkGeneratorRTG.populate` 的 `rDecorate` 之后调用（`SkyRailwaySupport.isActive` 为真时）。
 
 ---
 

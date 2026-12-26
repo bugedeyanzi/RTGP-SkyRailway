@@ -428,6 +428,11 @@ public class ChunkGeneratorRTG implements IChunkGenerator {
             }
         }
 
+        // 0.5.10：扩展段（256..maxY-1）补矿 —— 原版矿石的 y 范围写死在 <=128，高山 256+ 原本是纯石头。
+        if (SkyRailwaySupport.isActive(this.world)) {
+            SkyRailwayOres.generate(this.world, this.rand, chunkPos, this.settings);
+        }
+
         if (TerrainGen.populate(this, this.world, this.rand, chunkX, chunkZ, hasVillage, PopulateChunkEvent.Populate.EventType.ANIMALS)) {
             WorldEntitySpawner.performWorldGenSpawning(this.world, biome.baseBiome(), blockPos.getX() + 8, blockPos.getZ() + 8, 16, 16, this.rand);
         }

@@ -2,11 +2,11 @@
   "modid": "rtg",
   "name": "RTGP-SkyRailway",
   "description": "RTGP-SkyRailway (RTGP-天路): Realistic Terrain Generation Plus, extended beyond the vanilla 256-block build height. Requires CaveBiomesAPI. Supported on Outlands 2026-11-11+ and Cleanroom 0.3.0 - 0.6.13; cannot be enabled on Cleanroom 0.7.0+.",
-  "version": "9.1.0-0.5.9",
+  "version": "9.1.0-0.5.10",
   "mcversion": "1.12.2",
-  "url": "https://github.com/Team-RTG/Realistic-Terrain-Generation",
+  "url": "https://github.com/bugedeyanzi/RTGP-SkyRailway",
   "updateUrl": "",
-  "authorList": ["Team-RTG"],
-  "credits": "Forked from RWG by ted80. OpenSimplex Noise by KdotJPG. Height extension and road network by RTGP-SkyRailway.",
+  "authorList": ["不鸽的燕子 (bugedeyanzi)"],
+  "credits": "Original RTG Plus by Team-RTG (Zeno410). Forked from RWG by ted80. OpenSimplex Noise by KdotJPG. Height extension (RTGP-SkyRailway) by 不鸽的燕子.",
   "logoFile": "rtg-logo.png"
 }]

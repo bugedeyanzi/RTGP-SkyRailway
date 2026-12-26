@@ -19,13 +19,13 @@
 > RTGP-SR = RTGP-SkyRailway, "天路" (the sky road). It means: *we will break through every layer of difficulty and succeed.*
 
 > [!WARNING]
-> **0.5.6 已在 Outlands 0.13.2 实机测试（2026-12-26，FCL 手机）：启动、进世界、`height probe` 正常（active=true）、最高山 285、448 边界正常。0.5.7 / 0.5.8 / 0.5.9 未实机。**
+> **0.5.6 已在 Outlands 0.13.2 实机测试（2026-12-26，FCL 手机）：启动、进世界、`height probe` 正常（active=true）、最高山 285、448 边界正常。0.5.9 实测最高山 310、山偏秃、群系不够大 → 0.5.10 调 scale 4.0 / biomeZoom 4 / 高海拔补矿（未实机）。**
 > 洞穴阈值与装饰密度也没有做过统计校准。
 > **0.5.6 旧存档 → 0.5.7**：群系 zoom 4→6，新生成区块的群系分布会变、与旧区块会断层；要保留旧布局请加 `-Drtg.highworld.biomeZoom=0`。建议换新世界。
 > 请不要装进你正在玩的存档，除非你接受它可能完全不起作用、甚至带来新问题的风险。
 > 它还会**替换掉你现在的 RTG**（modid 都是 `rtg`），地形生成会变。
 >
-> **0.5.6 passed in-game on Outlands 0.13.2 (2026-12-26, FCL phone): launches, loads a world, height probe OK (active=true), highest mountain 285, 448 boundary works. 0.5.7 / 0.5.8 / 0.5.9 are not yet tested in-game.**
+> **0.5.6 passed in-game on Outlands 0.13.2 (2026-12-26, FCL phone): height probe OK (active=true), highest mountain 285, 448 boundary works. 0.5.9 tested: highest 310, bald, biomes too small -> 0.5.10 sets scale 4.0 / biomeZoom 4 / high-altitude ores (untested).**
 > Cave thresholds and decoration density have not been measured statistically.
 > **Old 0.5.6 saves -> 0.5.7**: the biome zoom changes 4 -> 6, so newly generated chunks get a different biome layout and a seam against old chunks; add `-Drtg.highworld.biomeZoom=0` to keep the old layout. Use a new world.
 > Do not install it into a save you care about unless you accept that it may do nothing at all, or make things worse.
@@ -43,7 +43,7 @@
 > |---|---|
 > | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.5.9.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.5.9/RTGP-SkyRailway-1.12.2-9.1.0-0.5.9.jar)** · 2,376,143 字节 · 点一下直接下，无需登录 · 已实机测试（Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
-> | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 全部正常（active=true），最高山 285，448 边界可用；0.5.7 高度与群系放大、0.5.8 复审修复、0.5.9 横向拉伸，均未实机** |
+> | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 正常，最高山 285，448 边界可用；0.5.9 实测最高 310、偏秃、群系偏小 → 0.5.10 调 scale 4.0 / biomeZoom 4 / 高海拔补矿（未实机）** |
 > | 代码审查 | ✅ 有：0.5.7 复审 6 条（0.5.8 已修） |
 > | 适用版本 | Minecraft 1.12.2 + 见顶部「支持的版本 / Supported versions」 |
 > | 道路网络 | ❌ **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码——跨海桥段观感不够，不适合直接内置 |
@@ -220,36 +220,40 @@ world {
 ### 5. JVM 参数
 
 ```
--Drtg.highworld.anchor=63 -Drtg.highworld.scale=2.85
+-Drtg.highworld.anchor=63 -Drtg.highworld.scale=4.0
 ```
 
 | 参数 | 默认 | 含义 |
 |---|---|---|
 | `rtg.highworld.anchor` | 63 | 从哪个高度开始放大（低于它的地形不动） |
-| `rtg.highworld.scale` | 2.85 | 放大倍数（默认把 174 的原始山顶放大到约 380） |
+| `rtg.highworld.scale` | 4.0 | 放大倍数（默认 150 的原始山顶 → 411，经软上限 ≈ 390） |
 | `rtg.highworld.softCap` | 380 | 软上限：超过它之后把增量按 `softFactor` 压缩 |
-| `rtg.highworld.softFactor` | 0.35 | 软上限之上的压缩系数（1 = 不压缩） |
-| `rtg.highworld.biomeZoom` | 2 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
+| `rtg.highworld.softFactor` | 0.2 | 软上限之上的压缩系数（1 = 不压缩） |
+| `rtg.highworld.biomeZoom` | 4 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
 | `rtg.highworld.stretch` | 2.0 | 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽、坡更缓；1 = 关闭） |
 
-按默认值，RTG 原本 174 的山顶会变成 `63 + (174-63) × 2.85 ≈ 380`；更高处按 `softFactor` 压缩，
-`mountainCap` 极限（约 220）≈ `63 + 157 × 2.85 = 510 → 380 + 130 × 0.35 ≈ 425`
-（渐变尖峰；对 RTG 典型 raw≤220 不会碰到 447。原始 raw 超过约 241.4 仍会被夹到 447 硬顶）。
+按默认值（0.5.10 起），RTG 原本 150 的山顶 → `63 + 87 × 4 = 411` → 经软上限 `380 + 31 × 0.2 ≈ 386`；
+174 → 507 → ≈ 405；`mountainCap` 极限（约 220）→ 691 → `380 + 311 × 0.2 ≈ 442`
+（渐变尖峰；raw 226 以上才会碰到 447 硬顶）。
 
 **`scale` 和 `max_world_y` 仍然要配套。** 放大公式 `anchor + (h − anchor) × scale` 超过 `softCap` 的
 部分再乘 `softFactor`，最后夹到 `maxY − 1`。把 `softFactor` 调成 1（不压缩）就会重新出现 447 的台地。
 
-**群系放大**：`biomeZoom` 默认 2，在 vanilla GenLayer 链上再叠 2 层 zoom → 群系**线性 ×4、面积 ×16**
-（等同「大型生物群系」的倍率）。整条 GenLayer 链所有群系共用，BoP 等 mod 的群系一起变大。
+**群系放大**：`biomeZoom` 默认 4，在 vanilla GenLayer 链上再叠 4 层 zoom → 群系**线性 ×16、面积 ×256**。
+整条 GenLayer 链所有群系共用，BoP 等 mod 的群系一起变大。
 
 **地形横向拉伸（0.5.9）**：`stretch` 默认 2.0 —— RTGWorld 的 simplex / cellular 噪声输入坐标先除以 2，
 地形 / 河流 / 湖泊的波长整体 ×2（山体更宽、坡更缓，高度不变）。1 = 关闭。
+
+**高海拔补矿（0.5.10）**：原版矿石的 y 范围写死在 ≤128（煤 128、铁 64、钻石 16 …），256 以上的山体
+原本是纯石头。现在把煤 / 铁 / 金 / 红石 / 钻石 / 青金石按「每单位高度同密度」复制到 `[256, maxY)` 段
+（计数 = 原版计数 × 扩展段高度 / 原版带宽）。
 
 ## 六、已知限制
 
 | 项 | 状态 |
 |---|---|
-| 实机测试 | **0.5.6 已通过**（Outlands 0.13.2，2026-12-26）；0.5.7 / 0.5.8 / 0.5.9 未实机 |
+| 实机测试 | **0.5.6 已通过**（Outlands 0.13.2，2026-12-26）；0.5.9 实测最高 310；0.5.10 未实机 |
 | 旧存档升级 | 0.5.6 存档 → 0.5.7：新生成区块按 zoom 6 的群系布局生成，与旧区块会出现断层；`-Drtg.highworld.biomeZoom=0` 可保留旧布局 |
 | 道路网络 | **不内置**。古道系统只保留在 `feature/roads` 分支，主线 0.5.3 起已移除全部道路代码；跨海桥段的观感还不够，不适合直接内置 |
 | 洞穴 | 扩展段用独立的三维噪声雕刻，不是 RTG 原算法，洞形相近但不同；阈值未实机校准 |
@@ -517,39 +521,43 @@ underneath bedrock while consuming section slots.
 ### 5. JVM arguments
 
 ```
--Drtg.highworld.anchor=63 -Drtg.highworld.scale=2.85
+-Drtg.highworld.anchor=63 -Drtg.highworld.scale=4.0
 ```
 
 | Argument | Default | Meaning |
 |---|---|---|
 | `rtg.highworld.anchor` | 63 | Height above which amplification starts |
-| `rtg.highworld.scale` | 2.85 | Amplification factor (174 raw -> ~380 by default) |
+| `rtg.highworld.scale` | 4.0 | Amplification factor (150 raw -> 411, ~390 after soft cap by default) |
 | `rtg.highworld.softCap` | 380 | Soft cap: increments above it are compressed by `softFactor` |
-| `rtg.highworld.softFactor` | 0.35 | Compression factor above the soft cap (1 = no compression) |
-| `rtg.highworld.biomeZoom` | 2 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
+| `rtg.highworld.softFactor` | 0.2 | Compression factor above the soft cap (1 = no compression) |
+| `rtg.highworld.biomeZoom` | 4 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
 | `rtg.highworld.stretch` | 2.0 | Horizontal terrain stretch: noise wavelengths x stretch (wider mountains/rivers/lakes, gentler slopes; 1 = off) |
 
-With the defaults, RTG's original 174-block peaks become `63 + (174-63) x 2.85 = 380`;
-higher ground is compressed by `softFactor`, and the post-`mountainCap` extreme (about 220)
-becomes `63 + 157 x 2.85 = 510 -> 380 + 130 x 0.35 = about 425` (a graded peak; RTG's typical raw <= 220 never reaches 447 - raw above about 241.4 still clamps to the 447 ceiling).
+With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 = 411` -> `380 + 31 x 0.2 = about 386` after the soft cap;
+174 -> 507 -> ~405; the post-`mountainCap` extreme (about 220) -> 691 -> `380 + 311 x 0.2 = about 442`
+(a graded peak; only raw above 226 clamps to the 447 ceiling).
 
 **`scale` and `max_world_y` still belong together.** The amplification is
 `anchor + (h - anchor) x scale`; anything above `softCap` is multiplied by `softFactor`, then
 clamped to `maxY - 1`. With `softFactor` at 1 (no compression) the 447 plateau comes back.
 
-**Biome size:** `biomeZoom` defaults to 2 - two extra zoom layers on the vanilla GenLayer chain,
-i.e. biomes **x4 linear, x16 area** (the Large Biomes multiplier). The chain is shared by every
+**Biome size:** `biomeZoom` defaults to 4 - four extra zoom layers on the vanilla GenLayer chain,
+i.e. biomes **x16 linear, x256 area**. The chain is shared by every
 biome, so BoP and other mods' biomes grow with it.
 
 **Horizontal terrain stretch (0.5.9):** `stretch` defaults to 2.0 - RTGWorld's simplex / cellular noise
 inputs are divided by 2, so terrain / river / lake wavelengths are doubled (wider mountains, gentler
 slopes, same heights). 1 = off.
 
+**High-altitude ores (0.5.10):** vanilla ore bands stop at y 128 (coal 128, iron 64, diamond 16 ...), so the 256+ band was pure stone.
+Coal / iron / gold / redstone / diamond / lapis are now copied into `[256, maxY)` at equal per-height density
+(count = vanilla count x band height / vanilla range).
+
 ## 6. Known limitations
 
 | Item | Status |
 |---|---|
-| In-game testing | **0.5.6 passed** on Outlands 0.13.2 (FCL, phone, 2026-12-26): height probe all good (active=true), highest mountain 285, 448 boundary works; 0.5.7 (height/biome scale-up), 0.5.8 (review fixes) and 0.5.9 (terrain stretch) not yet tested in-game |
+| In-game testing | **0.5.6 passed** on Outlands 0.13.2 (FCL, phone, 2026-12-26): height probe all good, highest mountain 285, 448 boundary works; 0.5.9 tested: highest 310, bald, biomes too small -> 0.5.10 raises scale 4.0 / biomeZoom 4 / high-altitude ores (untested) |
 | Old-save upgrade | A 0.5.6 save opened with 0.5.7+ generates new chunks with the zoom-6 biome layout -> a seam against old chunks; add `-Drtg.highworld.biomeZoom=0` to keep the old layout |
 | Road network | **Not built in.** The ancient-road system is kept only on the `feature/roads` branch; all road code was removed from the main line in 0.5.3. The sea-bridge visuals were not good enough to ship |
 | Caves | The extended band uses a separate 3D-noise carver, not RTG's own algorithm; similar look, different shape, threshold not calibrated in-game |
