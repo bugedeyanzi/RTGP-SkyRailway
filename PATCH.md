@@ -350,6 +350,12 @@ simplex（`StretchedSimplexNoise` 包装）与 cellular（lambda）的输入坐�
 
 `SkyRailwayOres` 只保留煤、铁；`MOUNTAIN_ORE_MULTIPLIER = 2.0f`（煤 60、铁 120 脉/区块）。金/红石/钻石/青金石移除。
 
+### 6.11 0.5.13：补矿带 [64, maxY)，密度 ×1
+
+原版矿到 127 止，0.5.12 的带从 256 起 → 128..256 空档。主人定：煤、铁补到 64..448、按原版密度。
+`SkyRailwayOres.lo = 64`（band=384）、`MOUNTAIN_ORE_MULTIPLIER = 1.0f`；
+加一次性日志 `[RTGP] ores: band 64..447 ...`。
+
 ---
 
 ## 八、这些修正的验证状态
