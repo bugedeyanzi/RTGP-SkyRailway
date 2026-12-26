@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.17 —— biomeZoom 默认 5 → 3（×32 → ×8）
+
+- 0.5.16 实机后觉得 ×32 太大 → `rtg.highworld.biomeZoom` 默认 **3**（3 层 zoom → 群系**线性 ×8、面积 ×64**）。
+- 仍可用 `-Drtg.highworld.biomeZoom=N` 调（0..8；每 +1 = 线性 ×2）。
+- 其余同 0.5.16。分支 feature/biome-expand-mountains，不发 Release。
+- 版本号 9.1.0-0.5.16 → 9.1.0-0.5.17
+- 未实机。
+
 ## 0.5.16 —— 修复 biomeZoom 从未生效（Outlands 不发 BiomeSize 事件）+ 山地绵延 tryInsert 失败
 
 主人质疑「根本没生成那么大的群系，改这个参数没用」→ 代码核查：**确实没用**。

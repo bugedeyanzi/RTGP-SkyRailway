@@ -368,6 +368,11 @@ simplex（`StretchedSimplexNoise` 包装）与 cellular（lambda）的输入坐�
 vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain` / `riverPatternGeneratorChain` 字段），
 一步就 break → 永远 false。修法：先沿 parent 找 RiverMix，再从 `biomePatternGeneratorChain` 往下走。
 
+### 6.13 0.5.17：biomeZoom 默认 5 → 3（×32 → ×8）
+
+`SkyRailwaySupport.BIOME_EXTRA_ZOOMS` 的默认值（`rtg.highworld.biomeZoom`）5 → 3：
+3 层 `GenLayerZoom` → 群系线性 ×8、面积 ×64（0.5.15~0.5.16 曾默认 5 → ×32 / ×1024，实测后太大）。
+
 ---
 
 ## 八、这些修正的验证状态

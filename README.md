@@ -229,7 +229,7 @@ world {
 | `rtg.highworld.scale` | 4.0 | 放大倍数（默认 150 的原始山顶 → 411，经软上限 ≈ 390） |
 | `rtg.highworld.softCap` | 380 | 软上限：超过它之后把增量按 `softFactor` 压缩 |
 | `rtg.highworld.softFactor` | 0.2 | 软上限之上的压缩系数（1 = 不压缩） |
-| `rtg.highworld.biomeZoom` | 5 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
+| `rtg.highworld.biomeZoom` | 3 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
 | `rtg.highworld.stretch` | 2.0 | 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽、坡更缓；1 = 关闭） |
 | `rtg.highworld.mountainLink` | 20 | 山地群系绵延：与山地相邻的格子按这个百分比并进山地（0 = 关闭，100 = 总是） |
 
@@ -240,7 +240,7 @@ world {
 **`scale` 和 `max_world_y` 仍然要配套。** 放大公式 `anchor + (h − anchor) × scale` 超过 `softCap` 的
 部分再乘 `softFactor`，最后夹到 `maxY − 1`。把 `softFactor` 调成 1（不压缩）就会重新出现 447 的台地。
 
-**群系放大**：`biomeZoom` 默认 5，在 `genBiomes` 外面再包 5 层 `GenLayerZoom` → 群系**线性 ×32、面积 ×1024**。
+**群系放大**：`biomeZoom` 默认 3（0.5.17 起；0.5.15~0.5.16 曾默认 5），在 `genBiomes` 外面再包 3 层 `GenLayerZoom` → 群系**线性 ×8、面积 ×64**。
 整条 GenLayer 链所有群系共用，BoP 等 mod 的群系一起变大。
 （0.5.16 修复：Outlands 的 `GenLayer` 不调用 `getModdedBiomeSize`，`WorldTypeEvent.BiomeSize` 永远不发，
 0.5.10~0.5.15 的 biomeZoom 实际没生效；现在由 `BiomeProviderRTG` 直接包 zoom 层。）
@@ -542,7 +542,7 @@ underneath bedrock while consuming section slots.
 | `rtg.highworld.scale` | 4.0 | Amplification factor (150 raw -> 411, ~390 after soft cap by default) |
 | `rtg.highworld.softCap` | 380 | Soft cap: increments above it are compressed by `softFactor` |
 | `rtg.highworld.softFactor` | 0.2 | Compression factor above the soft cap (1 = no compression) |
-| `rtg.highworld.biomeZoom` | 5 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
+| `rtg.highworld.biomeZoom` | 3 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
 | `rtg.highworld.stretch` | 2.0 | Horizontal terrain stretch: noise wavelengths x stretch (wider mountains/rivers/lakes, gentler slopes; 1 = off) |
 | `rtg.highworld.mountainLink` | 20 | Mountain linking: percent chance an adjacent cell is absorbed into the neighbouring mountain biome (0 = off, 100 = always) |
 
@@ -554,8 +554,8 @@ With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 =
 `anchor + (h - anchor) x scale`; anything above `softCap` is multiplied by `softFactor`, then
 clamped to `maxY - 1`. With `softFactor` at 1 (no compression) the 447 plateau comes back.
 
-**Biome size:** `biomeZoom` defaults to 5 - five extra `GenLayerZoom` layers wrapped around `genBiomes`,
-i.e. biomes **x32 linear, x1024 area**. The chain is shared by every
+**Biome size:** `biomeZoom` defaults to 3 (since 0.5.17; 5 in 0.5.15~0.5.16) - three extra `GenLayerZoom` layers wrapped around `genBiomes`,
+i.e. biomes **x8 linear, x64 area**. The chain is shared by every
 biome, so BoP and other mods' biomes grow with it.
 (0.5.16 fix: Outlands' `GenLayer` never calls `getModdedBiomeSize`, so `WorldTypeEvent.BiomeSize` is never fired and
 the 0.5.10~0.5.15 `biomeZoom` had no effect at all; `BiomeProviderRTG` now wraps the zoom layers itself.)

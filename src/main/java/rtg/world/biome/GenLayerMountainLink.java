@@ -17,7 +17,7 @@ import net.minecraftforge.common.BiomeDictionary;
  * 每个和山地群系（BiomeDictionary Type.MOUNTAIN）相邻的格子，按
  * {@code rtg.highworld.mountainLink}%（默认 20）的概率改成相邻的那个山地群系。
  *
- * <p>为什么插在这个位置：后面还有整条 zoom 链（biomeZoom 层，默认 5 → ×32），
+ * <p>为什么插在这个位置：后面还有整条 zoom 链（biomeZoom 层，默认 3 → ×8），
  * 这里 1 格最后会被放大成 2^biomeZoom 格 → 山地会往外伸出大块，和附近的
  * 山地连成绵延的山脉（而不是一座座孤岛）。
  */

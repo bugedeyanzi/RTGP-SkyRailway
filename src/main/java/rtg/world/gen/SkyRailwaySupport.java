@@ -40,7 +40,7 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.scale=4.0} 放大倍数（默认把 150 的原始山顶放大到约 390）</li>
  *   <li>{@code -Drtg.highworld.softCap=380} 软上限：超过它之后把增量按 softFactor 压缩</li>
  *   <li>{@code -Drtg.highworld.softFactor=0.2} 软上限之上的压缩系数（1 = 不压缩）</li>
- *   <li>{@code -Drtg.highworld.biomeZoom=5} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
+ *   <li>{@code -Drtg.highworld.biomeZoom=3} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
  *   <li>{@code -Drtg.highworld.stretch=2.0} 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽）</li>
  *   <li>{@code -Drtg.highworld.mountainLink=20} 山地群系绵延：相邻山地的格子按这个百分比被并进山地（0=关，100=总是）</li>
  * </ul>
@@ -64,12 +64,12 @@ public final class SkyRailwaySupport {
     private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.2f);
     /**
      * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
-     * 每多一层 = 群系线性 ×2（面积 ×4）；0.5.15 起默认 5 → 线性 ×32、面积 ×1024。
+     * 每多一层 = 群系线性 ×2（面积 ×4）；0.5.17 起默认 3 → 线性 ×8、面积 ×64（0.5.15~0.5.16 曾默认 5 → ×32）。
      * 0.5.16 起由 {@code BiomeProviderRTG} 直接在 GenLayer 链（genBiomes）外面包 zoom 层——
      * Outlands 的 GenLayer 不调用 getModdedBiomeSize，WorldTypeEvent.BiomeSize 永远不发。
      * 0 = 关闭。夹在 0..8（再大 zoom 链会指数增长）。
      */
-    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 5);
+    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 3);
     /**
      * 地形横向拉伸（0.5.9）：RTGWorld 的所有 simplex / cellular 噪声的输入坐标先除以这个值，
      * 山体 / 河流 / 湖泊等噪声特征的波长整体 × stretch（高度振幅与噪声值域不变）。
