@@ -229,8 +229,9 @@ world {
 | `rtg.highworld.scale` | 4.0 | 放大倍数（默认 150 的原始山顶 → 411，经软上限 ≈ 390） |
 | `rtg.highworld.softCap` | 380 | 软上限：超过它之后把增量按 `softFactor` 压缩 |
 | `rtg.highworld.softFactor` | 0.2 | 软上限之上的压缩系数（1 = 不压缩） |
-| `rtg.highworld.biomeZoom` | 4 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
+| `rtg.highworld.biomeZoom` | 5 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
 | `rtg.highworld.stretch` | 2.0 | 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽、坡更缓；1 = 关闭） |
+| `rtg.highworld.mountainLink` | 20 | 山地群系绵延：与山地相邻的格子按这个百分比并进山地（0 = 关闭，100 = 总是） |
 
 按默认值（0.5.10 起），RTG 原本 150 的山顶 → `63 + 87 × 4 = 411` → 经软上限 `380 + 31 × 0.2 ≈ 386`；
 174 → 507 → ≈ 405；`mountainCap` 极限（约 220）→ 691 → `380 + 311 × 0.2 ≈ 442`
@@ -239,8 +240,13 @@ world {
 **`scale` 和 `max_world_y` 仍然要配套。** 放大公式 `anchor + (h − anchor) × scale` 超过 `softCap` 的
 部分再乘 `softFactor`，最后夹到 `maxY − 1`。把 `softFactor` 调成 1（不压缩）就会重新出现 447 的台地。
 
-**群系放大**：`biomeZoom` 默认 4，在 vanilla GenLayer 链上再叠 4 层 zoom → 群系**线性 ×16、面积 ×256**。
+**群系放大**：`biomeZoom` 默认 5，在 vanilla GenLayer 链上再叠 5 层 zoom → 群系**线性 ×32、面积 ×1024**。
 整条 GenLayer 链所有群系共用，BoP 等 mod 的群系一起变大。
+
+**山地群系绵延（0.5.15 分支）**：新增 `GenLayerMountainLink`，插在 vanilla 群系链的 `GenLayerRareBiome`
+之后、zoom 循环之前 —— 和山地群系（BiomeDictionary `MOUNTAIN`）相邻的格子，按 `mountainLink`%
+（默认 20）的概率被改成相邻的那个山地群系；这 1 格会被后面的 zoom 链放大成 2^biomeZoom 格，
+于是山地伸出去、和附近的山连成绵延的山脉。
 
 **地形横向拉伸（0.5.9）**：`stretch` 默认 2.0 —— RTGWorld 的 simplex / cellular 噪声输入坐标先除以 2，
 地形 / 河流 / 湖泊的波长整体 ×2（山体更宽、坡更缓，高度不变）。1 = 关闭。
@@ -532,8 +538,9 @@ underneath bedrock while consuming section slots.
 | `rtg.highworld.scale` | 4.0 | Amplification factor (150 raw -> 411, ~390 after soft cap by default) |
 | `rtg.highworld.softCap` | 380 | Soft cap: increments above it are compressed by `softFactor` |
 | `rtg.highworld.softFactor` | 0.2 | Compression factor above the soft cap (1 = no compression) |
-| `rtg.highworld.biomeZoom` | 4 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
+| `rtg.highworld.biomeZoom` | 5 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
 | `rtg.highworld.stretch` | 2.0 | Horizontal terrain stretch: noise wavelengths x stretch (wider mountains/rivers/lakes, gentler slopes; 1 = off) |
+| `rtg.highworld.mountainLink` | 20 | Mountain linking: percent chance an adjacent cell is absorbed into the neighbouring mountain biome (0 = off, 100 = always) |
 
 With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 = 411` -> `380 + 31 x 0.2 = about 386` after the soft cap;
 174 -> 507 -> ~405; the post-`mountainCap` extreme (about 220) -> 691 -> `380 + 311 x 0.2 = about 442`
@@ -543,9 +550,15 @@ With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 =
 `anchor + (h - anchor) x scale`; anything above `softCap` is multiplied by `softFactor`, then
 clamped to `maxY - 1`. With `softFactor` at 1 (no compression) the 447 plateau comes back.
 
-**Biome size:** `biomeZoom` defaults to 4 - four extra zoom layers on the vanilla GenLayer chain,
-i.e. biomes **x16 linear, x256 area**. The chain is shared by every
+**Biome size:** `biomeZoom` defaults to 5 - five extra zoom layers on the vanilla GenLayer chain,
+i.e. biomes **x32 linear, x1024 area**. The chain is shared by every
 biome, so BoP and other mods' biomes grow with it.
+
+**Mountain linking (0.5.15 branch):** new `GenLayerMountainLink`, inserted right after the vanilla
+`GenLayerRareBiome` and before the zoom loop - a cell adjacent to a mountain biome (BiomeDictionary
+`MOUNTAIN`) is converted into that neighbour mountain biome with `mountainLink`% chance (default 20);
+the following zoom chain magnifies that single cell by 2^biomeZoom, so mountains stretch out and
+join into ranges.
 
 **Horizontal terrain stretch (0.5.9):** `stretch` defaults to 2.0 - RTGWorld's simplex / cellular noise
 inputs are divided by 2, so terrain / river / lake wavelengths are doubled (wider mountains, gentler

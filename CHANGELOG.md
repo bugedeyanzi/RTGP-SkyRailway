@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.15 —— feature/biome-expand-mountains：群系再扩大（×32）+ 山地群系绵延
+
+（分支实验，不在 main；基于 0.5.13。旧的 cliff-balance 分支已删除。）
+
+- **群系再扩大**：`biomeZoom` 默认 4 → **5**（再叠 5 层 GenLayer zoom）→ 群系 **线性 ×32、面积 ×1024**（原 ×16）。
+- **山地群系绵延**：新增 `rtg/world/biome/GenLayerMountainLink.java`，`BiomeProviderRTG` 在链建好后
+  调 `GenLayerMountainLink.tryInsert(...)` 把它插在 vanilla 链的 `GenLayerRareBiome` 之后、zoom 循环之前。
+  - 与山地群系（BiomeDictionary `Type.MOUNTAIN`）相邻的格子，按 `-Drtg.highworld.mountainLink`%
+    （默认 **20**）的概率改成相邻的那个山地群系；
+  - 这 1 格会被后面的 zoom 链放大 2^biomeZoom 格 → 山地伸出去，和附近的山连成绵延的山脉。
+  - 新属性 `rtg.highworld.mountainLink`（0..100，0 = 关闭；越界夹取/非法回落）。
+  - 日志：`[RTGP] mountain link: percent=20 inserted=true`（插入成功与否）。
+- 版本号 9.1.0-0.5.13 → 9.1.0-0.5.15
+- 未实机。
+
 ## 0.5.13 —— 补矿带改为 [64, maxY)，密度按原版（×1）；+ 诊断日志
 
 0.5.12 实测：「高海拔矿石我根本没看见」→ 分析：补矿带只在 [256, maxY)，原版矿只到 127，

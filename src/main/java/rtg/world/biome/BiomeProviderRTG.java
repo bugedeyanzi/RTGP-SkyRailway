@@ -10,6 +10,7 @@ import rtg.api.RTGAPI;
 import rtg.api.util.Logger;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.gen.RTGChunkGenSettings;
+import rtg.world.gen.SkyRailwaySupport;
 import rtg.compat.ModCompat.Mods;
 
 
@@ -37,6 +38,13 @@ public class BiomeProviderRTG extends BiomeProvider {
       
       this.genBiomes = agenlayer[0]; //maybe this will be needed
       this.biomeIndexLayer = agenlayer[1];
+
+      // 0.5.15（feature/biome-expand-mountains）：山地群系「绵延」。
+      // 把 GenLayerMountainLink 插进链里 GenLayerRareBiome 之后（zoom 循环之前）。
+      if (SkyRailwaySupport.MOUNTAIN_LINK_PERCENT > 0) {
+          final boolean inserted = GenLayerMountainLink.tryInsert(this.genBiomes, rtgWorld.seed(), SkyRailwaySupport.MOUNTAIN_LINK_PERCENT);
+          Logger.info("[RTGP] mountain link: percent={} inserted={}", SkyRailwaySupport.MOUNTAIN_LINK_PERCENT, inserted);
+      }
     }
 
     private void maybeRemoveRivers() {

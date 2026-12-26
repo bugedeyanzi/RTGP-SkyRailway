@@ -40,8 +40,9 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.scale=4.0} 放大倍数（默认把 150 的原始山顶放大到约 390）</li>
  *   <li>{@code -Drtg.highworld.softCap=380} 软上限：超过它之后把增量按 softFactor 压缩</li>
  *   <li>{@code -Drtg.highworld.softFactor=0.2} 软上限之上的压缩系数（1 = 不压缩）</li>
- *   <li>{@code -Drtg.highworld.biomeZoom=4} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
+ *   <li>{@code -Drtg.highworld.biomeZoom=5} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
  *   <li>{@code -Drtg.highworld.stretch=2.0} 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽）</li>
+ *   <li>{@code -Drtg.highworld.mountainLink=20} 山地群系绵延：相邻山地的格子按这个百分比被并进山地（0=关，100=总是）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
@@ -63,17 +64,24 @@ public final class SkyRailwaySupport {
     private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.2f);
     /**
      * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
-     * 每多一层 = 群系线性 ×2（面积 ×4）；默认 4 → 线性 ×16、面积 ×256。
+     * 每多一层 = 群系线性 ×2（面积 ×4）；0.5.15 起默认 5 → 线性 ×32、面积 ×1024。
      * 由 {@code EventHandlerCommon#onBiomeSize} 在 {@code WorldTypeEvent.BiomeSize} 里使用；0 = 关闭。
      * 夹在 0..8（再大 zoom 链会指数增长）。
      */
-    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 4);
+    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 5);
     /**
      * 地形横向拉伸（0.5.9）：RTGWorld 的所有 simplex / cellular 噪声的输入坐标先除以这个值，
      * 山体 / 河流 / 湖泊等噪声特征的波长整体 × stretch（高度振幅与噪声值域不变）。
      * 必须在 1..16；默认 2（山体横向宽 2 倍）；1 = 关闭。
      */
     public static final float TERRAIN_STRETCH = stretchProperty("rtg.highworld.stretch", 2.0f);
+    /**
+     * 山地群系绵延（0.5.15 分支实验）：{@code GenLayerMountainLink} 里，
+     * 与山地群系（BiomeDictionary MOUNTAIN）相邻的格子按这个百分比被并进山地。
+     * 插在 zoom 循环之前，1 格会被后面的 zoom 链放大成 2^biomeZoom 格 → 山地伸出去连成山脉。
+     * 0 = 关闭；100 = 总是并。默认 20。
+     */
+    public static final int MOUNTAIN_LINK_PERCENT = percentProperty("rtg.highworld.mountainLink", 20);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {
@@ -114,6 +122,26 @@ public final class SkyRailwaySupport {
             if (v < 0 || v > 8) {
                 final int clamped = Math.max(0, Math.min(8, v));
                 rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 0..8 - clamped to {}.", key, v, clamped);
+                return clamped;
+            }
+            return v;
+        } catch (final NumberFormatException e) {
+            rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
+            return fallback;
+        }
+    }
+
+    /** 百分比属性：夹在 0..100（越界警告并夹取）；非法 → 警告并回落默认值。 */
+    private static int percentProperty(final String key, final int fallback) {
+        final String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            final int v = Integer.parseInt(raw.trim());
+            if (v < 0 || v > 100) {
+                final int clamped = Math.max(0, Math.min(100, v));
+                rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 0..100 - clamped to {}.", key, v, clamped);
                 return clamped;
             }
             return v;
