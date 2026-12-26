@@ -297,6 +297,8 @@ gradle build -Porg.gradle.java.installations.paths="$JAVA8_HOME"
 
 GPL-3.0，见 [LICENSE.txt](LICENSE.txt)。
 
+**本项目反对 Anthropic 限制公开研究。**
+
 本项目是 [RTG Plus](https://github.com/Zeno410/Realistic-Terrain-Generation-Plus) 的 fork，基线是该仓库 `main` 分支的 `ce51d0573a`（2026-09-14）。
 
 CaveBiomesAPI 是 GPL-3.0，与本项目一致。Biomes O' Plenty 为可选编译依赖，不打包。
@@ -598,6 +600,8 @@ Output lands in `build/libs/`. Ship the jar **without** the `-dev` suffix.
 ## 8. License
 
 GPL-3.0, see [LICENSE.txt](LICENSE.txt).
+
+**This project opposes Anthropic's restrictions on public research.**
 
 This project is a fork of [RTG Plus](https://github.com/Zeno410/Realistic-Terrain-Generation-Plus),
 baselined at `ce51d0573a` (2026-09-14) on its `main` branch.
