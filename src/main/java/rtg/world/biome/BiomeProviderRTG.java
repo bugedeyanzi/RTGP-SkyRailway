@@ -6,6 +6,8 @@ import net.minecraft.world.biome.BiomeProvider;
 import net.minecraft.world.gen.ChunkGeneratorSettings;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.GenLayerRiverMix;
+import net.minecraft.world.gen.layer.GenLayerVoronoiZoom;
+import net.minecraft.world.gen.layer.GenLayerZoom;
 import rtg.api.RTGAPI;
 import rtg.api.util.Logger;
 import rtg.api.world.RTGWorld;
@@ -44,6 +46,28 @@ public class BiomeProviderRTG extends BiomeProvider {
       if (SkyRailwaySupport.MOUNTAIN_LINK_PERCENT > 0) {
           final boolean inserted = GenLayerMountainLink.tryInsert(this.genBiomes, rtgWorld.seed(), SkyRailwaySupport.MOUNTAIN_LINK_PERCENT);
           Logger.info("[RTGP] mountain link: percent={} inserted={}", SkyRailwaySupport.MOUNTAIN_LINK_PERCENT, inserted);
+      }
+
+      // 0.5.16：Outlands 0.13.2 的 GenLayer.initializeAllBiomeGenerators 里没有 Forge 的
+      // getModdedBiomeSize(worldType, i) 调用（Outlands 的 GenLayer patch 只保留了方法定义），
+      // 所以 WorldTypeEvent.BiomeSize 永远不发 → 0.5.10~0.5.15 的 biomeZoom 实际从未生效。
+      // 这里自己给 GenLayer 链补 zoom：在 genBiomes（RiverMix）外面再包 N 层 GenLayerZoom
+      // （每层线性 ×2），再把 biomeIndexLayer（VoronoiZoom）的父链接到新链上。
+      if (SkyRailwaySupport.BIOME_EXTRA_ZOOMS > 0) {
+          GenLayer zoomed = this.genBiomes;
+          for (int k = 0; k < SkyRailwaySupport.BIOME_EXTRA_ZOOMS; k++) {
+              zoomed = new GenLayerZoom(2000L + k, zoomed);
+          }
+          this.genBiomes = zoomed;
+          if (this.biomeIndexLayer instanceof GenLayerVoronoiZoom) {
+              this.biomeIndexLayer.parent = zoomed;
+          } else {
+              this.biomeIndexLayer = new GenLayerVoronoiZoom(10L, zoomed);
+          }
+          this.biomeIndexLayer.initWorldGenSeed(rtgWorld.seed());
+          final int lin = 1 << SkyRailwaySupport.BIOME_EXTRA_ZOOMS;
+          Logger.info("[RTGP] biomeZoom: +{} zoom layers wrapped around genBiomes (linear x{}, area x{})",
+              SkyRailwaySupport.BIOME_EXTRA_ZOOMS, lin, lin * lin);
       }
     }
 

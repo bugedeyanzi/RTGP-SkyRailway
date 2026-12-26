@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.gen.layer.GenLayerRareBiome;
+import net.minecraft.world.gen.layer.GenLayerRiverMix;
 import net.minecraft.world.gen.layer.IntCache;
 import net.minecraftforge.common.BiomeDictionary;
 
@@ -85,7 +86,7 @@ public class GenLayerMountainLink extends GenLayer {
             return false;
         }
         try {
-            GenLayer cur = root;
+            GenLayer cur = biomeChainRoot(root);
             int guard = 0;
             while (cur != null && guard++ < 512) {
                 final GenLayer p = cur.parent;
@@ -103,5 +104,27 @@ public class GenLayerMountainLink extends GenLayer {
             rtg.api.util.Logger.warn("[RTGP] mountain link: insert failed: {}", t.toString());
         }
         return false;
+    }
+
+    /**
+     * 找到群系主链的入口（0.5.16 修复）。
+     *
+     * <p>0.5.15 原本直接从 root（= {@code genBiomes}，也就是 GenLayerRiverMix）沿 {@code .parent} 走，
+     * 但 vanilla 的 {@code GenLayerRiverMix} 并不设置 {@code parent}：它的两条子链存在
+     * {@code biomePatternGeneratorChain} / {@code riverPatternGeneratorChain} 字段里，
+     * {@code .parent} 一直是 null —— walk 第一步就 break，插入永远返回 false。
+     * 现在先顺着 parent 找到 RiverMix（root 可能已经被 0.5.16 的 zoom 层包住），
+     * 再从它的 biomePatternGeneratorChain 往下走。
+     */
+    private static GenLayer biomeChainRoot(final GenLayer root) {
+        GenLayer cur = root;
+        int guard = 0;
+        while (cur != null && guard++ < 512) {
+            if (cur instanceof GenLayerRiverMix) {
+                return ((GenLayerRiverMix) cur).biomePatternGeneratorChain;
+            }
+            cur = cur.parent;
+        }
+        return root;
     }
 }

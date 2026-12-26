@@ -356,6 +356,18 @@ simplex（`StretchedSimplexNoise` 包装）与 cellular（lambda）的输入坐�
 `SkyRailwayOres.lo = 64`（band=384）、`MOUNTAIN_ORE_MULTIPLIER = 1.0f`；
 加一次性日志 `[RTGP] ores: band 64..447 ...`。
 
+### 6.12 0.5.16：biomeZoom 真正接上（Outlands 不发 BiomeSize 事件）+ mountainLink 插入修复
+
+**biomeZoom**：Outlands 0.13.2 的 `GenLayer.initializeAllBiomeGenerators` 没有调用 Forge 的
+`getModdedBiomeSize(worldType, i)`（Outlands 的 GenLayer patch 只定义了方法、全库无调用点），
+`WorldTypeEvent.BiomeSize` 永远不发 → 0.5.10~0.5.15 的 biomeZoom 从未生效。
+修法：`BiomeProviderRTG` 在 `genBiomes`（RiverMix）外面包 `BIOME_EXTRA_ZOOMS` 层 `GenLayerZoom`，
+`biomeIndexLayer`（VoronoiZoom）的 parent 指向新链，`initWorldGenSeed(seed)`；删掉 `EventHandlerCommon.onBiomeSize`。
+
+**mountainLink**：`GenLayerMountainLink.tryInsert(this.genBiomes, ...)` 从 RiverMix 沿 `.parent` 走 —
+vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain` / `riverPatternGeneratorChain` 字段），
+一步就 break → 永远 false。修法：先沿 parent 找 RiverMix，再从 `biomePatternGeneratorChain` 往下走。
+
 ---
 
 ## 八、这些修正的验证状态

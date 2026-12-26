@@ -65,18 +65,12 @@ public final class EventHandlerCommon
         MinecraftForge.EVENT_BUS.register(EventHandlerCommon.class);
     }
 
-    /**
-     * 群系放大：{@code GenLayer.initializeAllBiomeGenerators} 建群系链时会问
-     * {@code getModdedBiomeSize(worldType, 原版群系规模)}（默认 4，大型生物群系 6）。
-     * 这里返回的层数每 +1，群系线性尺寸 ×2、面积 ×4。整条 GenLayer 链是所有群系共用的，
-     * BoP 等 mod 的群系也一起变大。只对 RTG 世界类型生效（其他世界不动）。
-     */
-    @SubscribeEvent
-    public static void onBiomeSize(final WorldTypeEvent.BiomeSize event) {
-        if (event.getWorldType() instanceof WorldTypeRTG && rtg.world.gen.SkyRailwaySupport.BIOME_EXTRA_ZOOMS > 0) {
-            event.setNewSize(event.getNewSize() + rtg.world.gen.SkyRailwaySupport.BIOME_EXTRA_ZOOMS);
-        }
-    }
+    // 0.5.16：删掉了 WorldTypeEvent.BiomeSize 的监听。
+    // Outlands 0.13.2 的 GenLayer.initializeAllBiomeGenerators 没有调用 Forge 的
+    // getModdedBiomeSize(worldType, i)（Outlands 的 GenLayer patch 只保留了方法定义，没有调用点），
+    // 所以这个事件永远不会被发出——0.5.10~0.5.15 的 biomeZoom 因此一直没生效。
+    // 而且在会发该事件的 Forge/Cleanroom 环境里，它还会和 BiomeProviderRTG 的手动 zoom 双倍叠加。
+    // 现在 biomeZoom 统一由 BiomeProviderRTG 直接在 GenLayer 链外面包 GenLayerZoom 层。
 
     private static boolean alreadyFixing = false;
     @SubscribeEvent

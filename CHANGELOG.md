@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.16 —— 修复 biomeZoom 从未生效（Outlands 不发 BiomeSize 事件）+ 山地绵延 tryInsert 失败
+
+主人质疑「根本没生成那么大的群系，改这个参数没用」→ 代码核查：**确实没用**。
+
+- **原因 1**：Outlands 0.13.2 的 `GenLayer.initializeAllBiomeGenerators` 没有调用 Forge 的
+  `getModdedBiomeSize(worldType, i)`（Outlands 的 GenLayer patch 只保留了方法定义，全库没有调用点；
+  Forge 1.12.2 的 patch 里本来在 `i = 6;` 之后有一行 `i = getModdedBiomeSize(worldType, i);`）。
+  → `WorldTypeEvent.BiomeSize` 永远不发 → `EventHandlerCommon.onBiomeSize` 是死代码 →
+  0.5.10 起的 `biomeZoom`（2 → 4 → 5）**一次都没生效过**，群系一直是 vanilla 默认大小（i=4）。
+- **修法**：`BiomeProviderRTG` 在 `genBiomes`（RiverMix）外面再包 `BIOME_EXTRA_ZOOMS` 层
+  `GenLayerZoom`（每层线性 ×2），再把 `biomeIndexLayer`（VoronoiZoom）的父链接到新链上并
+  `initWorldGenSeed(seed)`。删除 `EventHandlerCommon.onBiomeSize`（Outlands 上永不触发；
+  在会发该事件的 Forge/Cleanroom 环境里反而会和手动 zoom 双倍叠加）。
+  - 日志：`[RTGP] biomeZoom: +5 zoom layers wrapped around genBiomes (linear x32, area x1024)`
+- **原因 2（顺带发现）**：`GenLayerMountainLink.tryInsert(this.genBiomes, ...)` 永远返回 false——
+  vanilla `GenLayerRiverMix` 不设 `parent`（两条子链在 `biomePatternGeneratorChain` /
+  `riverPatternGeneratorChain` 字段里），walk 从 RiverMix 第一步就 break → `mountainLink` 也没生效过。
+- **修法**：`tryInsert` 先沿 parent 找到 RiverMix，再从 `biomePatternGeneratorChain` 往下走。
+- 版本号 9.1.0-0.5.15 → 9.1.0-0.5.16
+- 未实机。
+
 ## 0.5.15 —— feature/biome-expand-mountains：群系再扩大（×32）+ 山地群系绵延
 
 （分支实验，不在 main；基于 0.5.13。旧的 cliff-balance 分支已删除。）

@@ -65,8 +65,9 @@ public final class SkyRailwaySupport {
     /**
      * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
      * 每多一层 = 群系线性 ×2（面积 ×4）；0.5.15 起默认 5 → 线性 ×32、面积 ×1024。
-     * 由 {@code EventHandlerCommon#onBiomeSize} 在 {@code WorldTypeEvent.BiomeSize} 里使用；0 = 关闭。
-     * 夹在 0..8（再大 zoom 链会指数增长）。
+     * 0.5.16 起由 {@code BiomeProviderRTG} 直接在 GenLayer 链（genBiomes）外面包 zoom 层——
+     * Outlands 的 GenLayer 不调用 getModdedBiomeSize，WorldTypeEvent.BiomeSize 永远不发。
+     * 0 = 关闭。夹在 0..8（再大 zoom 链会指数增长）。
      */
     public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 5);
     /**
@@ -229,9 +230,10 @@ public final class SkyRailwaySupport {
                 SOFT_CAP, maxY - 1, maxY - 1, maxY - 1);
         }
         if (BIOME_EXTRA_ZOOMS > 0) {
-            rtg.api.util.Logger.warn("[RTGP] biomeZoom=+{} active: new chunks use the zoomed GenLayer layout. "
-                + "Existing worlds created before 0.5.7 will get different biomes in new chunks; "
-                + "use -Drtg.highworld.biomeZoom=0 to keep the old layout.", BIOME_EXTRA_ZOOMS);
+            rtg.api.util.Logger.warn("[RTGP] biomeZoom=+{} active: extra GenLayerZoom layers wrapped around genBiomes "
+                + "(linear x{}, area x{}). New chunks get the enlarged biome layout; "
+                + "use -Drtg.highworld.biomeZoom=0 to keep the vanilla layout.",
+                BIOME_EXTRA_ZOOMS, 1 << BIOME_EXTRA_ZOOMS, 1 << (2 * BIOME_EXTRA_ZOOMS));
         }
     }
 
