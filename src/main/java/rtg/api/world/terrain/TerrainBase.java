@@ -11,6 +11,7 @@ import rtg.api.util.noise.SimplexData2D;
 import rtg.api.util.noise.SimplexNoise;
 import rtg.api.world.RTGWorld;
 import rtg.api.world.terrain.heighteffect.VariableRuggednessEffect;
+import rtg.world.gen.SkyRailwaySupport;
 
 
 @SuppressWarnings("WeakerAccess")
@@ -630,47 +631,53 @@ public abstract class TerrainBase {
     
     public static float calcCliff(int x, int z, float[] noise, float river) {
         float cliff = 0f;
-        
+
+        // 0.5.11（feature/cliff-balance 分支实验）：先把高度 unscaleY 回原始尺度再比较。
+        // 高度放大（scale 4.0 + stretch 2.0）后相邻列的差值也被放大（净约 ×2），
+        // 原来的 1.4 悬崖阈值几乎到处都超 → 山面全是石头（「光秃秃」）。
+        // 还原回原始尺度后，cliff 的判定与未放大时的 RTG 一致。
+        final float self = SkyRailwaySupport.unscaleY(noise[x * 16 + z]);
+
         // this is to solve a chronic problem where the edges of rivers are "cliffs"
         // Algorithm - in both x and z directions look for the *lowest* number in both x and z directions
         // Then return the higher of those two.
-        if (noise[x*16+z]<64.5&&noise[x*16+z]>61.5) {
+        if (self < 64.5 && self > 61.5) {
         	// near water level
         	if (river + RTGWorld.ACTUAL_RIVER_PROPORTION > 0.97f) {
-        		//near river (here near 1 means river)  
+        		//near river (here near 1 means river)
         		float xUp = 0f;
         		float xDown = 0f;
         		float zUp = 0f;
         		float zDown = 0f;
 	            if (x > 0) {
-	                xDown = Math.abs(noise[x * 16 + z] - noise[(x - 1) * 16 + z]);
+	                xDown = Math.abs(self - SkyRailwaySupport.unscaleY(noise[(x - 1) * 16 + z]));
 	            }
 	            if (z > 0) {
-	                zDown = Math.abs(noise[x * 16 + z] - noise[x * 16 + z - 1]);
+	                zDown = Math.abs(self - SkyRailwaySupport.unscaleY(noise[x * 16 + z - 1]));
 	            }
 	            if (x < 15) {
-	                xUp = Math.abs(noise[x * 16 + z] - noise[(x + 1) * 16 + z]);
+	                xUp = Math.abs(self - SkyRailwaySupport.unscaleY(noise[(x + 1) * 16 + z]));
 	            }
 	            if (z < 15) {
-	                zUp = Math.abs(noise[x * 16 + z] - noise[x * 16 + z + 1]);
+	                zUp = Math.abs(self - SkyRailwaySupport.unscaleY(noise[x * 16 + z + 1]));
 	            }
 	            float xCliff = Math.min(xUp, xDown);// Again, *minimum* because we are trying to ignore the river edge drop
 	            float zCliff = Math.min(zDown, zUp);
-        		
-        		return Math.max(xCliff,zCliff);
+
+        		return Math.max(xCliff, zCliff);
         	}
         }
         if (x > 0) {
-            cliff = Math.max(cliff, Math.abs(noise[x * 16 + z] - noise[(x - 1) * 16 + z]));
+            cliff = Math.max(cliff, Math.abs(self - SkyRailwaySupport.unscaleY(noise[(x - 1) * 16 + z])));
         }
         if (z > 0) {
-            cliff = Math.max(cliff, Math.abs(noise[x * 16 + z] - noise[x * 16 + z - 1]));
+            cliff = Math.max(cliff, Math.abs(self - SkyRailwaySupport.unscaleY(noise[x * 16 + z - 1])));
         }
         if (x < 15) {
-            cliff = Math.max(cliff, Math.abs(noise[x * 16 + z] - noise[(x + 1) * 16 + z]));
+            cliff = Math.max(cliff, Math.abs(self - SkyRailwaySupport.unscaleY(noise[(x + 1) * 16 + z])));
         }
         if (z < 15) {
-            cliff = Math.max(cliff, Math.abs(noise[x * 16 + z] - noise[x * 16 + z + 1]));
+            cliff = Math.max(cliff, Math.abs(self - SkyRailwaySupport.unscaleY(noise[x * 16 + z + 1])));
         }
         return cliff;
     }
