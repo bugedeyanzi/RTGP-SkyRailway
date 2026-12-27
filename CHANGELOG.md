@@ -10,7 +10,7 @@
   - `RTGAPI.highestBiomeID()` 差一：`Math.max(result, ID)` → `Math.max(result, ID + 1)`（最大 id ≥ 256 时 `BIOME_IDS[ID]` 原来会越界）。
   - `ChunkGeneratorRTG.mesaPlateauBiome` 从 `new boolean[256]` → `new boolean[RTGAPI.getMaxBiomeIDs()]`（`isMesaPlateau(i)` 用 biome id 当下标）。
 - 没装 REID 时两处都退化回原值（256 / 256），行为不变。
-- 版本号 9.1.0-0.6.4 → 9.1.0-0.6.5-china-terrain-0.1
+- 版本号：去掉上游 `9.1.0-` 前缀 → **0.6.5-china-terrain-0.1**（原来叫 9.1.0-0.6.4 → 9.1.0-0.6.5-china-terrain-0.1）；之后版本一律不带 9.1.0-
 - 未实机。
 
 ## 0.6.4 —— 撤掉沙滩/平原单独放大，群系大小只由全局 biomeZoom 控制
