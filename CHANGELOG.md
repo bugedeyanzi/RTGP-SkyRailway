@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.5-china-terrain-0.2 —— T01 横断山脉（第一个新群系）
+
+（分支 feature/china-terrain 第 2 版；基于 0.6.4）
+
+- 新群系 **`rtg:hengduan_mountains`**（横断山脉）—— 只在 REID（jeid）加载时注册（id>255 需要 REID）：
+  - `BiomeChinaHengduan`（温度 0.15 / 降雨 0.4）；BiomeManager COOL 池 weight 8；BiomeDictionary MOUNTAIN / HILLS / COLD
+  - `RealisticBiomeChinaHengduan`：
+    - `TerrainChinaHengduan`：ridged 噪声 `1 - |simplex(x/420, y/2600)|` 三次方 → 南北走向平行山脊；`h = 68 + ridge*97`（raw → 经 scale≈4 放大到 400+ 格）+ 中高频细节；`riverized`
+    - `SurfaceChinaHengduan`：草/土；陡崖露岩；`k>=150` 雪线
+  - `ChinaBiomeInit`：preInit 注册 Biome / BiomeManager / BiomeDictionary；postInit `RTGAPI.addRTGBiomes`
+  - `RTG.java` 生命周期挂钩；`ModCompat.Mods` 枚举加 `rtg`（`getConfigFile()` 要求）
+- 新文档 **`docs/china-terrain-plan.md`**：中国地理 T01–T16 更新计划（编号表、注册流程、进度）
+- 版本号 0.6.5-china-terrain-0.1 → 0.6.5-china-terrain-0.2
+- 未实机。
+
 ## 0.6.5-china-terrain-0.1 —— 分支：为 >255 群系 id 铺路（REID 兼容）
 
 （分支 feature/china-terrain 第 1 版；基于 0.6.4）

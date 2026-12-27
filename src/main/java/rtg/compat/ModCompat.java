@@ -268,6 +268,7 @@ public class ModCompat {
         realworld,
         redwoods,
         rockhounding_surface,
+        rtg,
         spookybiomes,
         subaquatic,
         sugiforest,

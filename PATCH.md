@@ -431,6 +431,15 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 - `ChunkGeneratorRTG.mesaPlateauBiome`：`new boolean[256]` → `new boolean[RTGAPI.getMaxBiomeIDs()]`。
 - 不改数据结构/生成结果；无 REID 时行为不变。之后可注册 id≥256 的新群系。
 
+### 6.22 0.6.5-china-terrain-0.2（分支）：T01 横断山脉新群系
+
+- 新文件：`rtg/world/biome/BiomeChinaHengduan.java`（rtg:hengduan_mountains）、
+  `rtg/world/biome/realistic/china/RealisticBiomeChinaHengduan.java`（TerrainChinaHengduan / SurfaceChinaHengduan）、
+  `rtg/init/ChinaBiomeInit.java`。
+- `RTG.initPre` 调 `ChinaBiomeInit.preInit()`；`RTG.initPost` 调 `ChinaBiomeInit.init()`；`ModCompat.Mods` 加 `rtg`。
+- 只在 `Loader.isModLoaded("jeid")` 时注册（否则 log `[RTGP] china terrain: REID (jeid) not loaded - new biome registration skipped.`）。
+- 文档：`docs/china-terrain-plan.md`（中国地理 T01–T16 更新计划）。
+
 ---
 
 ## 八、这些修正的验证状态

@@ -10,6 +10,7 @@ import rtg.api.RTGAPI;
 import rtg.api.util.PlateauUtil;
 import rtg.event.EventHandlerCommon;
 import rtg.init.BiomeInit;
+import rtg.init.ChinaBiomeInit;
 import rtg.server.RTGCommandTree;
 import rtg.compat.LoaderGate;
 import rtg.compat.ModCompat;
@@ -34,7 +35,7 @@ public final class RTG {
     public static final String MOD_NAME = "RTGP-SkyRailway";
     public static final String MOD_NAME_CN = "RTGP-天路";
     public static final String MOD_NAME_SHORT = "RTGP-SR";
-    public static final String VERSION = "0.6.5-china-terrain-0.1";
+    public static final String VERSION = "0.6.5-china-terrain-0.2";
     private static final RTG instance = new RTG();
 
     private static boolean DISABLE_DECORATIONS;
@@ -85,6 +86,7 @@ public final class RTG {
         ModCompat.init();
 
         BiomeInit.preInit();// initialise river and beach biomes
+        ChinaBiomeInit.preInit();// 0.6.5: 中国地理新群系注册（仅 REID 下）
     }
 
     @Mod.EventHandler
@@ -101,6 +103,7 @@ public final class RTG {
             return;
         }
         BiomeInit.init();// initialise all biomes supported internally
+        ChinaBiomeInit.init();// 0.6.5: 中国地理新群系的 RealisticBiome 包装
         ModCompat.doBiomeCheck();
         ModCompat.registerSaplings();
         PlateauUtil.init();
