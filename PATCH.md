@@ -411,6 +411,14 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 
 `BOOST_PLAINS_AREA` 默认 6.0 → 5.0（总线性 √5 ≈ 2.24；s = √5/2 ≈ 1.118）；其它不变。
 
+### 6.19 0.6.3：仙人掌修复（红土高原 / 沙滩）
+
+- `WorldGenCacti.generate`：条件 `b == soilBlock || (!sand && (GRASS||DIRT))` → 只留 `b == soilBlock`（删掉草→土替换）。
+- `DecoCactus.generate`：`BiomeDictionary.hasType(world.getBiome(pos), Type.BEACH)` → skip。
+- `RealisticBiomeVanillaMesa/MesaBryce/MesaPlateau/MesaPlateauF/MesaPlateauFM/MesaPlateauM/SavannaPlateau/SavannaPlateauM`：
+  `initConfig()` 里 `ALLOW_CACTUS` 默认 true → false。
+- 版本 9.1.0-0.6.3；合并 feature/beach-plains-boost。
+
 ---
 
 ## 八、这些修正的验证状态

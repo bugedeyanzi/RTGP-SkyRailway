@@ -47,11 +47,10 @@ public class WorldGenCacti extends WorldGenerator {
 
             if (world.isAirBlock(new BlockPos(i1, j1, k1))) {
                 b = world.getBlockState(new BlockPos(i1, j1 - 1, k1));
-                if (b == this.soilBlock || (!sand && (b == Blocks.GRASS.getDefaultState() || b == Blocks.DIRT.getDefaultState()))) {
+                // 0.6.3：仙人掌只长在配置的土壤（沙 / 红沙）上。原来有「!sand && (GRASS || DIRT)」兜底
+                // （还会把草方块换成土壤），会让热带高原等草地群系也长仙人掌 —— 去掉。
+                if (b == this.soilBlock) {
                     int l1 = 1 + rand.nextInt(rand.nextInt(3) + 1);
-                    if (b == Blocks.GRASS.getDefaultState() || b == Blocks.DIRT.getDefaultState()) {
-                        world.setBlockState(new BlockPos(i1, j1 - 1, k1), this.soilBlock, 2);
-                    }
 
                     for (int i2 = 0; i2 < l1 + eHeight; ++i2) {
                         if (Blocks.CACTUS.canBlockStay(world, new BlockPos(i1, j1 + i2, k1))) {

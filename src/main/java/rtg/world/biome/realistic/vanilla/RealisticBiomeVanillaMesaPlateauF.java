@@ -44,7 +44,7 @@ public class RealisticBiomeVanillaMesaPlateauF extends RealisticBiomeBase {
     public void initConfig() {
         this.getConfig().SURFACE_WATER_LAKE_MULT.set(0.1f);
         this.getConfig().ALLOW_SCENIC_LAKES.set(false);
-        this.getConfig().addProperty(this.getConfig().ALLOW_CACTUS).set(true);
+        this.getConfig().addProperty(this.getConfig().ALLOW_CACTUS).set(false); // 0.6.3：红土高原/热带高原不长仙人掌
         this.getConfig().addProperty(this.getConfig().SURFACE_MIX_BLOCK).set("");
         this.getConfig().addProperty(this.getConfig().SURFACE_MIX_2_BLOCK).set("");
         this.getConfig().addProperty(this.getConfig().SURFACE_MIX_3_BLOCK).set("");

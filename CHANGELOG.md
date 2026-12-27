@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.3 —— 仙人掌修复（红土高原 / 沙滩不再长仙人掌）+ 合并 feature/beach-plains-boost
+
+- 合并分支 feature/beach-plains-boost（0.6.2-beach-plains-boost-0.1 ~ 0.3）：单独放大沙滩（面积 ×24）与平原（面积 ×5）的 `GenLayerBiomeBoost`（`boostBeachArea` / `boostPlainsArea`）。
+- **仙人掌修复**：
+  - `WorldGenCacti`：去掉「`!sand && (GRASS || DIRT)` 也能长」的兜底（还会把草方块换成土壤）——仙人掌只在配置的 `soilBlock`（沙 / 红沙）上长；热带高原等草地群系不再长仙人掌。
+  - `DecoCactus`：放置前检查落脚点的实际群系，是沙滩（BiomeDictionary `BEACH`）就跳过 —— 区块级装饰用的群系是区块角上那一点采样（`ChunkGeneratorRTG.populate` 的 `blockPos.add(16,0,16)`，上游如此），沙滩列会被隔壁沙漠的仙人掌装饰扫到。
+  - `ALLOW_CACTUS` 默认改 **false**：恶地 Mesa / MesaBryce / MesaPlateau / MesaPlateauF / MesaPlateauFM / MesaPlateauM + 热带高原 SavannaPlateau / SavannaPlateauM → 红土高原不再长仙人掌（配置里可再打开）。
+- 版本号 9.1.0-0.6.2-beach-plains-boost-0.3 → 9.1.0-0.6.3
+- 未实机。
+
 ## 0.6.2-beach-plains-boost-0.3 —— 平原面积 6 → 5 倍
 
 （分支 feature/beach-plains-boost 第 3 版；基于 0.6.1）

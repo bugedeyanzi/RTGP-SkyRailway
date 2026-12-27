@@ -6,6 +6,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent.Decorate;
 import net.minecraftforge.event.terraingen.TerrainGen;
 import rtg.api.util.ChunkInfo;
@@ -53,6 +54,11 @@ public class DecoCactus extends DecoBase {
             for (int i = 0; i < loopCount; i++) {
 
                 final BlockPos pos = getOffsetPos(chunkPos).add(rand.nextInt(16), 0, rand.nextInt(16));
+                // 0.6.3：区块级群系取的是区块角上那一点（ChunkGeneratorRTG.populate 的 blockPos.add(16,0,16)），
+                // 沙滩列可能被隔壁（比如沙漠）的仙人掌装饰扫到 —— 落脚点实际是沙滩（BiomeDictionary BEACH）就不放。
+                if (BiomeDictionary.hasType(rtgWorld.world().getBiome(pos), BiomeDictionary.Type.BEACH)) {
+                    continue;
+                }
                 final int y = rtgWorld.world().getHeight(pos).getY();
                 if (y <= SkyRailwaySupport.scaleY(this.maxY) && rand.nextInt(this.chance) == 0) {
                     new WorldGenCacti(this.sandOnly, 0, this.soilBlock)
