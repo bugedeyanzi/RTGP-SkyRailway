@@ -400,6 +400,13 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 插在 `GenLayerSmooth` 下面 —— 在 MountainLink 之后插入 → 链顺序 Smooth → Boost → MountainLink → zoom 链。
 `boostArea` 默认 3.0（≤1 关闭，>64 夹到 64）。
 
+### 6.17 0.6.2-beach-plains-boost-0.2：沙滩面积 ×24、平原 ×6（拆两个 boost 值）
+
+- `BOOST_AREA` → `BOOST_BEACH_AREA`（默认 24）与 `BOOST_PLAINS_AREA`（默认 6）；值 = 最终面积倍数（含 biomeZoom 的 2^N）。
+  实际线性 scale = √面积 / 2^biomeZoom（`BiomeProviderRTG` 算好后传给 `GenLayerBiomeBoost.tryInsert(root, seed, beachScale, plainsScale)`）。
+- `GenLayerBiomeBoost` 两套独立粗采样（beach / plains 各一套网格），`typeOf()` 返回位标志（1=BEACH, 2=PLAINS）。
+- `boostAreaProperty` 上限 64 → 1024。
+
 ---
 
 ## 八、这些修正的验证状态

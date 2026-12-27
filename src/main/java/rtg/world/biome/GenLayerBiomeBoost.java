@@ -11,50 +11,84 @@ import net.minecraft.world.gen.layer.IntCache;
 import net.minecraftforge.common.BiomeDictionary;
 
 /**
- * 0.6.2 分支（feature/beach-plains-boost，0.1）：只放大「沙滩 + 平原」两类群系（面积 ×3 → 线性 ×√3）。
+ * 0.6.2 分支（feature/beach-plains-boost，0.2）：单独放大「沙滩」和「平原」两类群系。
  *
  * <p>为什么不用 zoom：GenLayer 的 zoom 层对整条链所有群系一视同仁（坐标统一缩放），
- * 没法只放大某几类群系。所以这里用「重采样」：
- * 每个输出格 (x,z) 先从 parent 正常取 base(x,z)；再按 1/s 的坐标取粗样本 coarse(⌊x/s⌋,⌊z/s⌋)；
- * 如果粗样本是沙滩/平原 → 用粗样本的值（= 把这类群系在原地放大 s 倍，面积 ×s²），
- * 其他群系仍然用 base → 不变。
+ * 没法只放大某几类群系。所以这里用「重采样」：对每个输出格 (x,z) 先从 parent 正常取 base(x,z)；
+ * 再按 1/s 的坐标取粗样本 coarse(⌊x/s⌋,⌊z/s⌋)；如果粗样本是目标群系 → 用粗样本的值
+ * （= 把这类群系在原地放大 s 倍，面积 ×s²），否则用 base。
+ *
+ * <p>0.2 起沙滩和平原用**两套独立的 s**（s = √(最终面积倍数) / 2^biomeZoom，由 BiomeProviderRTG 算好传入）：
+ * 沙滩默认面积 ×24（s≈2.449）、平原默认面积 ×6（s≈1.2247）（biomeZoom=1 时）。
  *
  * <p>位置：和 GenLayerMountainLink 一样插在 GenLayerSmooth 下面（zoom 循环之后）。
- * s = sqrt(rtg.highworld.boostArea)（默认 boostArea=3 → s≈1.732）。
  */
 public class GenLayerBiomeBoost extends GenLayer {
 
-    /** 线性放大倍数 s = √(面积倍数)。 */
-    private final double scale;
+    /** 沙滩的线性放大倍数；≤1 = 不放大。 */
+    private final double beachScale;
+    /** 平原的线性放大倍数；≤1 = 不放大。 */
+    private final double plainsScale;
 
-    /** biome id → 是否目标（BEACH 或 PLAINS），懒加载缓存。 */
-    private static final Map<Integer, Boolean> TARGET_CACHE = new HashMap<>();
+    /** biome id → 位标志（1 = BEACH，2 = PLAINS），懒加载缓存。 */
+    private static final Map<Integer, Integer> TYPE_CACHE = new HashMap<>();
 
-    public GenLayerBiomeBoost(final long seed, final GenLayer parent, final double scale) {
+    public GenLayerBiomeBoost(final long seed, final GenLayer parent,
+                              final double beachScale, final double plainsScale) {
         super(seed);
         this.parent = parent;
-        this.scale = scale;
+        this.beachScale = beachScale;
+        this.plainsScale = plainsScale;
     }
 
     @Override
     public int[] getInts(int areaX, int areaY, int areaWidth, int areaHeight) {
         final int[] base = this.parent.getInts(areaX, areaY, areaWidth, areaHeight);
 
-        final int cx0 = floorDiv(areaX, this.scale);
-        final int cz0 = floorDiv(areaY, this.scale);
-        final int cx1 = floorDiv(areaX + areaWidth - 1, this.scale);
-        final int cz1 = floorDiv(areaY + areaHeight - 1, this.scale);
-        final int cw = cx1 - cx0 + 1;
-        final int ch = cz1 - cz0 + 1;
-        final int[] coarse = this.parent.getInts(cx0, cz0, cw, ch);
+        final boolean useB = this.beachScale > 1.0D;
+        final boolean useP = this.plainsScale > 1.0D;
 
         final int[] out = IntCache.getIntCache(areaWidth * areaHeight);
+        if (!useB && !useP) {
+            System.arraycopy(base, 0, out, 0, areaWidth * areaHeight);
+            return out;
+        }
+
+        final int bCx0 = useB ? floorDiv(areaX, this.beachScale) : 0;
+        final int bCz0 = useB ? floorDiv(areaY, this.beachScale) : 0;
+        final int bCw = useB ? floorDiv(areaX + areaWidth - 1, this.beachScale) - bCx0 + 1 : 0;
+        final int bCh = useB ? floorDiv(areaY + areaHeight - 1, this.beachScale) - bCz0 + 1 : 0;
+        final int[] bCoarse = useB ? this.parent.getInts(bCx0, bCz0, bCw, bCh) : null;
+
+        final int pCx0 = useP ? floorDiv(areaX, this.plainsScale) : 0;
+        final int pCz0 = useP ? floorDiv(areaY, this.plainsScale) : 0;
+        final int pCw = useP ? floorDiv(areaX + areaWidth - 1, this.plainsScale) - pCx0 + 1 : 0;
+        final int pCh = useP ? floorDiv(areaY + areaHeight - 1, this.plainsScale) - pCz0 + 1 : 0;
+        final int[] pCoarse = useP ? this.parent.getInts(pCx0, pCz0, pCw, pCh) : null;
+
         for (int i = 0; i < areaHeight; ++i) {
-            final int cz = floorDiv(areaY + i, this.scale) - cz0;
+            final int bCz = useB ? floorDiv(areaY + i, this.beachScale) - bCz0 : 0;
+            final int pCz = useP ? floorDiv(areaY + i, this.plainsScale) - pCz0 : 0;
             for (int j = 0; j < areaWidth; ++j) {
-                final int cx = floorDiv(areaX + j, this.scale) - cx0;
-                final int v = coarse[cx + cz * cw];
-                out[j + i * areaWidth] = isTarget(v) ? v : base[j + i * areaWidth];
+                final int idx = j + i * areaWidth;
+                int v = base[idx];
+                boolean set = false;
+                if (useB) {
+                    final int cx = floorDiv(areaX + j, this.beachScale) - bCx0;
+                    final int cv = bCoarse[cx + bCz * bCw];
+                    if ((typeOf(cv) & 1) != 0) {
+                        v = cv;
+                        set = true;
+                    }
+                }
+                if (!set && useP) {
+                    final int cx = floorDiv(areaX + j, this.plainsScale) - pCx0;
+                    final int cv = pCoarse[cx + pCz * pCw];
+                    if ((typeOf(cv) & 2) != 0) {
+                        v = cv;
+                    }
+                }
+                out[idx] = v;
             }
         }
         return out;
@@ -64,14 +98,22 @@ public class GenLayerBiomeBoost extends GenLayer {
         return (int) Math.floor(v / s);
     }
 
-    /** 目标群系：沙滩（BiomeDictionary BEACH）或 平原（PLAINS）。 */
-    private static boolean isTarget(final int biomeId) {
-        Boolean cached = TARGET_CACHE.get(biomeId);
+    /** biome id → 1 = 沙滩（BiomeDictionary BEACH），2 = 平原（PLAINS）。 */
+    private static int typeOf(final int biomeId) {
+        Integer cached = TYPE_CACHE.get(biomeId);
         if (cached == null) {
             final Biome biome = Biome.getBiome(biomeId);
-            cached = biome != null && (BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH)
-                || BiomeDictionary.hasType(biome, BiomeDictionary.Type.PLAINS));
-            TARGET_CACHE.put(biomeId, cached);
+            int m = 0;
+            if (biome != null) {
+                if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH)) {
+                    m |= 1;
+                }
+                if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.PLAINS)) {
+                    m |= 2;
+                }
+            }
+            cached = m;
+            TYPE_CACHE.put(biomeId, cached);
         }
         return cached;
     }
@@ -80,8 +122,9 @@ public class GenLayerBiomeBoost extends GenLayer {
      * 和 GenLayerMountainLink 一样插在 GenLayerSmooth 下面（zoom 循环之后）。
      * （在 MountainLink 之后调用的话：Smooth → Boost → MountainLink → zoom 链）
      */
-    public static boolean tryInsert(final GenLayer root, final long seed, final double scale) {
-        if (scale <= 1.0D) {
+    public static boolean tryInsert(final GenLayer root, final long seed,
+                                    final double beachScale, final double plainsScale) {
+        if (beachScale <= 1.0D && plainsScale <= 1.0D) {
             return false;
         }
         try {
@@ -93,7 +136,7 @@ public class GenLayerBiomeBoost extends GenLayer {
                     break;
                 }
                 if (cur instanceof GenLayerSmooth) {
-                    cur.parent = new GenLayerBiomeBoost(seed, p, scale);
+                    cur.parent = new GenLayerBiomeBoost(seed, p, beachScale, plainsScale);
                     root.initWorldGenSeed(seed);
                     return true;
                 }

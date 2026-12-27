@@ -234,7 +234,8 @@ world {
 | `rtg.highworld.mountainLink` | 50 | 山地群系绵延（只搭桥）：一条轴两侧 `reach` 格内都有山的格子，按这个百分比并进山地（0 = 关闭，100 = 总是） |
 | `rtg.highworld.mountainLinkSteps` | 2 | 搭桥迭代步数（每步重掷骰；1..8） |
 | `rtg.highworld.mountainLinkReach` | 8 | 桥接扫描距离（格；每格 = 4×2^biomeZoom 方块，biomeZoom=1 时 8 格方块；1..32） |
-| `rtg.highworld.boostArea` | 3.0 | 单独放大（0.6.2 分支）：沙滩 + 平原（BiomeDictionary BEACH / PLAINS）的面积倍数（线性 ×√3 ≈ 1.732；≤1 = 关闭） |
+| `rtg.highworld.boostBeachArea` | 24.0 | 单独放大（0.6.2 分支）：沙滩（BiomeDictionary BEACH）的**最终面积倍数**（相对原版，含 biomeZoom；默认 24 → 总线性 ×4.90；≤1 = 关闭） |
+| `rtg.highworld.boostPlainsArea` | 6.0 | 单独放大（0.6.2 分支）：平原（PLAINS）的最终面积倍数（相对原版，含 biomeZoom；默认 6 → 总线性 ×2.45；≤1 = 关闭） |
 
 按默认值（0.5.10 起），RTG 原本 150 的山顶 → `63 + 87 × 4 = 411` → 经软上限 `380 + 31 × 0.2 ≈ 386`；
 174 → 507 → ≈ 405；`mountainCap` 极限（约 220）→ 691 → `380 + 311 × 0.2 ≈ 442`
@@ -255,10 +256,12 @@ vanilla 群系链的 zoom 循环**之后**（`GenLayerSmooth` 下面）、`GenLa
 → 窄窄的桥把近处的山连成绵延的山脉；挨着山但对面没有山的格子**不会**变山（不再吃旁边其他群系、山体不会整体变宽）。
 （0.6.0 的「8 邻有山就 50%×3 步往外爬」已撤掉；0.5.15~0.5.17 是 zoom 循环之前的 512 格方块层。）
 
-**单独放大沙滩 + 平原（0.6.2 分支 feature/beach-plains-boost）**：新增 `GenLayerBiomeBoost`（同样插在 `GenLayerSmooth` 下面）——
+**单独放大沙滩 + 平原（0.6.2 分支 feature/beach-plains-boost，0.2）**：新增 `GenLayerBiomeBoost`（同样插在 `GenLayerSmooth` 下面）——
 只对 BiomeDictionary `BEACH`（沙滩）和 `PLAINS`（平原）做「重采样放大」：每个输出格先取正常样本 `base(x,z)`，
-再按 1/√3 的坐标取粗样本 `coarse(⌊x/√3⌋, ⌊z/√3⌋)`；粗样本是沙滩/平原就用粗样本（**面积 ×3、线性 ×√3**），
-否则用 `base`（其他群系完全不变）。属性 `rtg.highworld.boostArea`（默认 3.0；≤1 关闭）。
+再按 1/s 的坐标取粗样本 `coarse(⌊x/s⌋, ⌊z/s⌋)`；粗样本是目标群系就用粗样本（面积 ×s²），否则用 `base`（其他群系完全不变）。
+沙滩、平原各用一套 s：**`boostBeachArea` 默认 24（最终面积 ×24 → 总线性 ×4.90）**、**`boostPlainsArea` 默认 6（最终面积 ×6 → 总线性 ×2.45）**；
+这两个值是**最终面积倍数（相对原版，已含 biomeZoom 的 ×2^biomeZoom）**，实现里 s = √面积 / 2^biomeZoom
+（biomeZoom=1 → 沙滩 s≈2.449、平原 s≈1.2247）。≤1 = 关闭。
 
 **地形横向拉伸（0.5.9）**：`stretch` 默认 2.0 —— RTGWorld 的 simplex / cellular 噪声输入坐标先除以 2，
 地形 / 河流 / 湖泊的波长整体 ×2（山体更宽、坡更缓，高度不变）。1 = 关闭。
@@ -555,7 +558,8 @@ underneath bedrock while consuming section slots.
 | `rtg.highworld.mountainLink` | 50 | Mountain linking (bridges only): percent chance a cell with mountain on both sides within `reach` along one axis is absorbed into that mountain biome (0 = off, 100 = always) |
 | `rtg.highworld.mountainLinkSteps` | 2 | Bridge iterations (re-rolls each step; 1..8) |
 | `rtg.highworld.mountainLinkReach` | 8 | Bridge scan distance in cells (1 cell = 4x2^biomeZoom blocks, 8 blocks at biomeZoom=1; 1..32) |
-| `rtg.highworld.boostArea` | 3.0 | Separate boost (0.6.2 branch): area multiple for beach + plains (BiomeDictionary BEACH / PLAINS); linear x sqrt(3) ~ 1.732; <=1 = off |
+| `rtg.highworld.boostBeachArea` | 24.0 | Separate boost (0.6.2 branch): **final area multiple** for beach (BiomeDictionary BEACH) relative to vanilla, including biomeZoom (24 -> total linear x4.90; <=1 = off) |
+| `rtg.highworld.boostPlainsArea` | 6.0 | Separate boost (0.6.2 branch): final area multiple for plains (PLAINS) relative to vanilla, including biomeZoom (6 -> total linear x2.45; <=1 = off) |
 
 With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 = 411` -> `380 + 31 x 0.2 = about 386` after the soft cap;
 174 -> 507 -> ~405; the post-`mountainCap` extreme (about 220) -> 691 -> `380 + 311 x 0.2 = about 442`
@@ -580,10 +584,12 @@ So narrow bridges join nearby mountains into ranges; cells next to a mountain wi
 (no longer eats neighbouring biomes, mountains no longer balloon).
 (0.6.0's "8-neighbour, 50% x 3 steps creep" is removed; 0.5.15~0.5.17 was a 512-block-cell layer before the zoom loop.)
 
-**Separate beach + plains boost (0.6.2 branch feature/beach-plains-boost):** new `GenLayerBiomeBoost` (same slot under `GenLayerSmooth`) -
+**Separate beach + plains boost (0.6.2 branch feature/beach-plains-boost, 0.2):** new `GenLayerBiomeBoost` (same slot under `GenLayerSmooth`) -
 re-sampling boost for BiomeDictionary `BEACH` and `PLAINS` only: each output cell takes the normal sample `base(x,z)`
-and a coarse sample `coarse(floor(x/sqrt3), floor(z/sqrt3))`; if the coarse sample is beach/plains, use it
-(**area x3, linear x sqrt3**), otherwise use `base` (other biomes untouched). Property `rtg.highworld.boostArea` (default 3.0; <=1 = off).
+and a coarse sample `coarse(floor(x/s), floor(z/s))`; if the coarse sample is the target biome, use it (area x s^2), otherwise use `base`.
+Beach and plains use separate scales: **`boostBeachArea` default 24 (final area x24 -> total linear x4.90)**, **`boostPlainsArea` default 6 (final area x6 -> total linear x2.45)**.
+These are **final area multiples relative to vanilla (already including biomeZoom's x2^biomeZoom)**; s = sqrt(area) / 2^biomeZoom
+(biomeZoom=1 -> beach s~2.449, plains s~1.2247). <=1 = off.
 
 **Horizontal terrain stretch (0.5.9):** `stretch` defaults to 2.0 - RTGWorld's simplex / cellular noise
 inputs are divided by 2, so terrain / river / lake wavelengths are doubled (wider mountains, gentler

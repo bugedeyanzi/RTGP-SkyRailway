@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.2-beach-plains-boost-0.2 —— 沙滩 面积 ×24、平原 面积 ×6（boost 拆成两个值）
+
+（分支 feature/beach-plains-boost 第 2 版；基于 0.6.1）
+
+- `boostArea` 拆成两个：`rtg.highworld.boostBeachArea` 默认 **24**、`rtg.highworld.boostPlainsArea` 默认 **6**。
+  值是**最终面积倍数（相对原版，已含 biomeZoom 的 ×2^biomeZoom）**：实现里在 biomeZoom 之上乘的线性倍数
+  s = √面积 / 2^biomeZoom → biomeZoom=1 时 沙滩 s=√24/2≈2.449（总线性 ×4.90）、平原 s=√6/2≈1.2247（总线性 ×2.45）。
+- `GenLayerBiomeBoost` 支持沙滩/平原两套独立 scale（各一条粗采样网格）。
+- 日志：`[RTGP] biome boost: beach area x24.0 (scale x2.449...) plains area x6.0 (scale x1.2247...) inserted=true`
+- 版本号 9.1.0-0.6.2-beach-plains-boost-0.1 → 9.1.0-0.6.2-beach-plains-boost-0.2
+- 未实机。
+
 ## 0.6.2-beach-plains-boost-0.1 —— 分支：单独放大沙滩 + 平原（面积 ×3）
 
 （分支 feature/beach-plains-boost，不在 main；基于 0.6.1。分支版本数 0.1 = 第 1 版）
