@@ -12,39 +12,44 @@ import net.minecraft.world.gen.layer.IntCache;
 import net.minecraftforge.common.BiomeDictionary;
 
 /**
- * 山地群系「绵延」层（0.5.15 引入；0.5.16 修好插入；0.6.0 重做）。
+ * 山地群系「绵延」层（0.5.15 引入；0.5.16 修好插入；0.6.0 挪到 zoom 之后；0.6.1 改为「只搭桥」）。
  *
- * <p>0.6.0 起插在 vanilla 群系链的 <b>zoom 循环之后</b>（{@link GenLayerSmooth} 与其 parent 之间）、
- * {@link GenLayerRiverMix} 之前：这里 1 格 = 32 格方块。
- * （0.5.15~0.5.17 插在 zoom 循环之前，1 格 = 512 格方块 —— 一连上就是一大块方形，0.6.0 挪下来。）
+ * <p>位置：vanilla 群系链的 zoom 循环之后（{@link GenLayerSmooth} 与其 parent 之间）、
+ * {@link GenLayerRiverMix} 之前。1 格 = 4 × 2^biomeZoom 格方块（biomeZoom=1 时 8 格方块）。
  *
- * <p>规则：不是山地、但 8 邻里有山地群系（BiomeDictionary Type.MOUNTAIN）的格子，
- * 按 {@code rtg.highworld.mountainLink}%（默认 50）的概率变成「8 邻里出现最多的那个山地群系」；
- * 重复 {@code rtg.highworld.mountainLinkSteps} 步（默认 3）—— 每步可以再往外爬 1 格（32 格方块），
- * 最多 3 格 96 格 → 把近处的山连成绵延的山脉。
+ * <p>0.6.1 规则（只搭桥，不再吃旁边其他群系）：
+ * 一个非山地格只有在 4 条轴（N-S / E-W / 两条对角）里，某一条轴的两侧 {@code reach} 格内
+ * 都有山地群系时，才算「候选桥」；候选按 {@code rtg.highworld.mountainLink}%（默认 50）
+ * 的概率变成（较近那一侧的）山地群系。重复 {@code mountainLinkSteps} 步（默认 2）重掷骰。
+ *
+ * <p>0.6.0 的「8 邻有山 → 按概率变山，迭代往外爬」被去掉了：那样会把挨着山的
+ * 其他群系（森林/平原/海…）一圈圈吃掉，山体整体变宽。
  */
 public class GenLayerMountainLink extends GenLayer {
 
     private final int percent;
     private final int steps;
+    private final int reach;
 
     /** biome id → 是否山地（BiomeDictionary Type.MOUNTAIN），懒加载缓存。 */
     private static final Map<Integer, Boolean> MOUNTAIN_CACHE = new HashMap<>();
 
-    /** 8 邻偏移。 */
-    private static final int[] NX = {-1, 0, 1, -1, 1, -1, 0, 1};
-    private static final int[] NZ = {-1, -1, -1, 0, 0, 1, 1, 1};
+    /** 4 条轴（只看正方向；反方向用 -dx/-dz）。 */
+    private static final int[] AX = {0, 1, 1, 1};
+    private static final int[] AZ = {1, 0, 1, -1};
 
-    public GenLayerMountainLink(final long seed, final GenLayer parent, final int percent, final int steps) {
+    public GenLayerMountainLink(final long seed, final GenLayer parent, final int percent,
+                                final int steps, final int reach) {
         super(seed);
         this.parent = parent;
         this.percent = percent;
         this.steps = Math.max(1, steps);
+        this.reach = Math.max(1, reach);
     }
 
     @Override
     public int[] getInts(int areaX, int areaY, int areaWidth, int areaHeight) {
-        final int margin = this.steps + 1;
+        final int margin = (this.steps + 1) * this.reach + 1;
         final int pw = areaWidth + margin * 2;
         final int ph = areaHeight + margin * 2;
         final int[] src = this.parent.getInts(areaX - margin, areaY - margin, pw, ph);
@@ -52,13 +57,13 @@ public class GenLayerMountainLink extends GenLayer {
 
         for (int step = 0; step < this.steps; ++step) {
             final int[] next = Arrays.copyOf(cur, cur.length);
-            for (int i = 1; i < ph - 1; ++i) {
-                for (int j = 1; j < pw - 1; ++j) {
+            for (int i = this.reach; i < ph - this.reach; ++i) {
+                for (int j = this.reach; j < pw - this.reach; ++j) {
                     final int idx = j + i * pw;
                     if (isMountain(cur[idx])) {
                         continue;
                     }
-                    final int cand = pickMountainNeighbor(cur, j, i, pw);
+                    final int cand = bridgeMountain(cur, j, i, pw, this.reach);
                     if (cand < 0) {
                         continue;
                     }
@@ -80,27 +85,42 @@ public class GenLayerMountainLink extends GenLayer {
         return out;
     }
 
-    /** 8 邻里出现次数最多的山地群系 id；没有山地邻居 → -1。 */
-    private static int pickMountainNeighbor(final int[] g, final int j, final int i, final int pw) {
-        int best = -1;
-        int bestCount = 0;
-        for (int k = 0; k < 8; ++k) {
-            final int v = g[j + NX[k] + (i + NZ[k]) * pw];
-            if (!isMountain(v)) {
-                continue;
-            }
-            int cnt = 0;
-            for (int m = 0; m < 8; ++m) {
-                if (g[j + NX[m] + (i + NZ[m]) * pw] == v) {
-                    cnt++;
+    /**
+     * 4 条轴里找「两侧 reach 格内都有山地」的那条；有 → 返回较近一侧的山地群系 id，没有 → -1。
+     */
+    private static int bridgeMountain(final int[] g, final int j, final int i, final int pw, final int reach) {
+        for (int a = 0; a < 4; ++a) {
+            final int dx = AX[a];
+            final int dz = AZ[a];
+            int posId = -1;
+            int posD = 0;
+            for (int k = 1; k <= reach; ++k) {
+                final int v = g[(j + dx * k) + (i + dz * k) * pw];
+                if (isMountain(v)) {
+                    posId = v;
+                    posD = k;
+                    break;
                 }
             }
-            if (cnt > bestCount) {
-                bestCount = cnt;
-                best = v;
+            if (posId < 0) {
+                continue;
             }
+            int negId = -1;
+            int negD = 0;
+            for (int k = 1; k <= reach; ++k) {
+                final int v = g[(j - dx * k) + (i - dz * k) * pw];
+                if (isMountain(v)) {
+                    negId = v;
+                    negD = k;
+                    break;
+                }
+            }
+            if (negId < 0) {
+                continue;
+            }
+            return posD <= negD ? posId : negId;
         }
-        return best;
+        return -1;
     }
 
     private static boolean isMountain(final int biomeId) {
@@ -122,7 +142,8 @@ public class GenLayerMountainLink extends GenLayer {
      * 0.5.16 修复了入口：root（= genBiomes，GenLayerRiverMix）不设 parent，要先从
      * biomePatternGeneratorChain 走。
      */
-    public static boolean tryInsert(final GenLayer root, final long seed, final int percent, final int steps) {
+    public static boolean tryInsert(final GenLayer root, final long seed, final int percent,
+                                    final int steps, final int reach) {
         if (percent <= 0) {
             return false;
         }
@@ -135,7 +156,7 @@ public class GenLayerMountainLink extends GenLayer {
                     break;
                 }
                 if (cur instanceof GenLayerSmooth) {
-                    cur.parent = new GenLayerMountainLink(seed, p, percent, steps);
+                    cur.parent = new GenLayerMountainLink(seed, p, percent, steps, reach);
                     root.initWorldGenSeed(seed);
                     return true;
                 }

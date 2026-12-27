@@ -40,10 +40,11 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.scale=4.0} 放大倍数（默认把 150 的原始山顶放大到约 390）</li>
  *   <li>{@code -Drtg.highworld.softCap=380} 软上限：超过它之后把增量按 softFactor 压缩</li>
  *   <li>{@code -Drtg.highworld.softFactor=0.2} 软上限之上的压缩系数（1 = 不压缩）</li>
- *   <li>{@code -Drtg.highworld.biomeZoom=3} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
+ *   <li>{@code -Drtg.highworld.biomeZoom=1} 群系 GenLayer 额外 zoom 层数（每层线性 ×2；默认 1 → ×2）</li>
  *   <li>{@code -Drtg.highworld.stretch=2.0} 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽）</li>
- *   <li>{@code -Drtg.highworld.mountainLink=50} 山地群系绵延：8 邻有山地的格子按这个百分比被并进山地（0=关，100=总是）</li>
- *   <li>{@code -Drtg.highworld.mountainLinkSteps=3} 山地绵延扩散步数（每步 32 格方块；1..8）</li>
+ *   <li>{@code -Drtg.highworld.mountainLink=50} 山地群系绵延：只在两座山之间搭桥（两侧 reach 格内都有山才按此概率变山；0=关，100=总是）</li>
+ *   <li>{@code -Drtg.highworld.mountainLinkSteps=2} 搭桥迭代步数（每步重掷骰；1..8）</li>
+ *   <li>{@code -Drtg.highworld.mountainLinkReach=8} 桥接扫描距离（格，每格 = 4×2^biomeZoom 方块；1..32）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
@@ -65,12 +66,12 @@ public final class SkyRailwaySupport {
     private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.2f);
     /**
      * 群系放大：vanilla 的 GenLayer zoom 链额外多叠几层。
-     * 每多一层 = 群系线性 ×2（面积 ×4）；0.5.17 起默认 3 → 线性 ×8、面积 ×64（0.5.15~0.5.16 曾默认 5 → ×32）。
+     * 每多一层 = 群系线性 ×2（面积 ×4）；0.6.1 起默认 1 → 线性 ×2、面积 ×4（0.5.17~0.6.0 默认 3 → ×8；0.5.15~0.5.16 默认 5 → ×32）。
      * 0.5.16 起由 {@code BiomeProviderRTG} 直接在 GenLayer 链（genBiomes）外面包 zoom 层——
      * Outlands 的 GenLayer 不调用 getModdedBiomeSize，WorldTypeEvent.BiomeSize 永远不发。
      * 0 = 关闭。夹在 0..8（再大 zoom 链会指数增长）。
      */
-    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 3);
+    public static final int BIOME_EXTRA_ZOOMS = zoomProperty("rtg.highworld.biomeZoom", 1);
     /**
      * 地形横向拉伸（0.5.9）：RTGWorld 的所有 simplex / cellular 噪声的输入坐标先除以这个值，
      * 山体 / 河流 / 湖泊等噪声特征的波长整体 × stretch（高度振幅与噪声值域不变）。
@@ -78,17 +79,21 @@ public final class SkyRailwaySupport {
      */
     public static final float TERRAIN_STRETCH = stretchProperty("rtg.highworld.stretch", 2.0f);
     /**
-     * 山地群系绵延（0.5.15 引入；0.6.0 重做）：{@code GenLayerMountainLink} 里，
-     * 8 邻有山地群系（BiomeDictionary MOUNTAIN）的格子按这个百分比被并进山地。
-     * 层插在 zoom 循环之后（GenLayerSmooth 下面）→ 1 格 = 32 格方块。
-     * 0 = 关闭；100 = 总是并。0.6.0 起默认 50（原来 20）。
+     * 山地群系绵延（0.5.15 引入；0.6.1 改成「只搭桥」）：{@code GenLayerMountainLink} 里，
+     * 只有「一条轴的两侧 reach 格内都有山地群系」的格子才按这个百分比被并进山地（窄桥）。
+     * 0.6.0 那种「8 邻有山就一圈圈往外爬」会把旁边其他群系吃掉、山体整体变宽 —— 已去掉。
+     * 0 = 关闭；100 = 总是并。默认 50。
      */
     public static final int MOUNTAIN_LINK_PERCENT = percentProperty("rtg.highworld.mountainLink", 50);
     /**
-     * 山地绵延的扩散步数（0.6.0）：每步可再往外爬 1 格（32 格方块），默认 3 → 最多 96 格。
-     * 夹在 1..8；越界警告并夹取，非法回落默认值。
+     * 搭桥迭代步数（0.6.1）：每一步给候选桥格一次机会（重掷骰）。默认 2；夹在 1..8。
      */
-    public static final int MOUNTAIN_LINK_STEPS = stepsProperty("rtg.highworld.mountainLinkSteps", 3);
+    public static final int MOUNTAIN_LINK_STEPS = stepsProperty("rtg.highworld.mountainLinkSteps", 2);
+    /**
+     * 桥接扫描距离（0.6.1）：4 条轴（N-S / E-W / 两条对角）上，两侧各看 reach 格有没有山。
+     * 单位是 GenLayer 格 = 4 × 2^biomeZoom 格方块（biomeZoom=1 → 8 格）。默认 8；夹在 1..32。
+     */
+    public static final int MOUNTAIN_LINK_REACH = reachProperty("rtg.highworld.mountainLinkReach", 8);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {
@@ -169,6 +174,26 @@ public final class SkyRailwaySupport {
             if (v < 1 || v > 8) {
                 final int clamped = Math.max(1, Math.min(8, v));
                 rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 1..8 - clamped to {}.", key, v, clamped);
+                return clamped;
+            }
+            return v;
+        } catch (final NumberFormatException e) {
+            rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
+            return fallback;
+        }
+    }
+
+    /** 桥接扫描距离：夹在 1..32（越界警告并夹取）；非法 → 警告并回落默认值。 */
+    private static int reachProperty(final String key, final int fallback) {
+        final String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            final int v = Integer.parseInt(raw.trim());
+            if (v < 1 || v > 32) {
+                final int clamped = Math.max(1, Math.min(32, v));
+                rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 1..32 - clamped to {}.", key, v, clamped);
                 return clamped;
             }
             return v;

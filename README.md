@@ -229,10 +229,11 @@ world {
 | `rtg.highworld.scale` | 4.0 | 放大倍数（默认 150 的原始山顶 → 411，经软上限 ≈ 390） |
 | `rtg.highworld.softCap` | 380 | 软上限：超过它之后把增量按 `softFactor` 压缩 |
 | `rtg.highworld.softFactor` | 0.2 | 软上限之上的压缩系数（1 = 不压缩） |
-| `rtg.highworld.biomeZoom` | 3 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
+| `rtg.highworld.biomeZoom` | 1 | 群系 GenLayer 额外 zoom 层数（每层线性 ×2，面积 ×4；0 = 关闭） |
 | `rtg.highworld.stretch` | 2.0 | 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽、坡更缓；1 = 关闭） |
-| `rtg.highworld.mountainLink` | 50 | 山地群系绵延：8 邻有山地的格子按这个百分比并进山地（0 = 关闭，100 = 总是） |
-| `rtg.highworld.mountainLinkSteps` | 3 | 山地绵延扩散步数（每步 32 格方块；1..8） |
+| `rtg.highworld.mountainLink` | 50 | 山地群系绵延（只搭桥）：一条轴两侧 `reach` 格内都有山的格子，按这个百分比并进山地（0 = 关闭，100 = 总是） |
+| `rtg.highworld.mountainLinkSteps` | 2 | 搭桥迭代步数（每步重掷骰；1..8） |
+| `rtg.highworld.mountainLinkReach` | 8 | 桥接扫描距离（格；每格 = 4×2^biomeZoom 方块，biomeZoom=1 时 8 格方块；1..32） |
 
 按默认值（0.5.10 起），RTG 原本 150 的山顶 → `63 + 87 × 4 = 411` → 经软上限 `380 + 31 × 0.2 ≈ 386`；
 174 → 507 → ≈ 405；`mountainCap` 极限（约 220）→ 691 → `380 + 311 × 0.2 ≈ 442`
@@ -241,17 +242,17 @@ world {
 **`scale` 和 `max_world_y` 仍然要配套。** 放大公式 `anchor + (h − anchor) × scale` 超过 `softCap` 的
 部分再乘 `softFactor`，最后夹到 `maxY − 1`。把 `softFactor` 调成 1（不压缩）就会重新出现 447 的台地。
 
-**群系放大**：`biomeZoom` 默认 3（0.5.17 起；0.5.15~0.5.16 曾默认 5），在 `genBiomes` 外面再包 3 层 `GenLayerZoom` → 群系**线性 ×8、面积 ×64**。
+**群系放大**：`biomeZoom` 默认 1（0.6.1 起；0.5.17~0.6.0 曾默认 3 = ×8；0.5.15~0.5.16 曾默认 5 = ×32），在 `genBiomes` 外面再包 1 层 `GenLayerZoom` → 群系**线性 ×2、面积 ×4**。
 整条 GenLayer 链所有群系共用，BoP 等 mod 的群系一起变大。
 （0.5.16 修复：Outlands 的 `GenLayer` 不调用 `getModdedBiomeSize`，`WorldTypeEvent.BiomeSize` 永远不发，
 0.5.10~0.5.15 的 biomeZoom 实际没生效；现在由 `BiomeProviderRTG` 直接包 zoom 层。）
 
-**山地群系绵延（0.5.15 引入；0.5.16 修好插入；0.6.0 重做）**：`GenLayerMountainLink` 现在插在
-vanilla 群系链的 zoom 循环**之后**（`GenLayerSmooth` 下面）、`GenLayerRiverMix` 之前 —— 这里 1 格 = 32 格方块。
-不是山地、但 8 邻里有山地（BiomeDictionary `MOUNTAIN`）的格子，按 `mountainLink`%（默认 50）的概率
-变成「8 邻里出现最多的那个山地群系」；重复 `mountainLinkSteps` 步（默认 3，每步可再往外爬 1 格 = 32 格方块）。
-→ 细粒度的山脊往外「爬」最多 96 格，把近处的山连成绵延的山脉。
-（0.5.15~0.5.17 插在 zoom 循环之前，1 格 = 512 格方块，一连上就是一大块方形 —— 0.6.0 挪下来了。）
+**山地群系绵延（0.5.15 引入；0.5.16 修好插入；0.6.0 挪到 zoom 之后；0.6.1 改成「只搭桥」）**：`GenLayerMountainLink` 插在
+vanilla 群系链的 zoom 循环**之后**（`GenLayerSmooth` 下面）、`GenLayerRiverMix` 之前 —— 1 格 = 4×2^biomeZoom 格方块（biomeZoom=1 时 8 格方块）。
+**只在两座山之间搭桥**：一个非山地格，只有在 4 条轴（N-S / E-W / 两条对角）里某条轴的**两侧 `reach` 格内都有山地**（BiomeDictionary `MOUNTAIN`）时，
+才按 `mountainLink`%（默认 50）的概率变成（较近那一侧的）山地群系；重复 `mountainLinkSteps` 步（默认 2）重掷骰。
+→ 窄窄的桥把近处的山连成绵延的山脉；挨着山但对面没有山的格子**不会**变山（不再吃旁边其他群系、山体不会整体变宽）。
+（0.6.0 的「8 邻有山就 50%×3 步往外爬」已撤掉；0.5.15~0.5.17 是 zoom 循环之前的 512 格方块层。）
 
 **地形横向拉伸（0.5.9）**：`stretch` 默认 2.0 —— RTGWorld 的 simplex / cellular 噪声输入坐标先除以 2，
 地形 / 河流 / 湖泊的波长整体 ×2（山体更宽、坡更缓，高度不变）。1 = 关闭。
@@ -543,10 +544,11 @@ underneath bedrock while consuming section slots.
 | `rtg.highworld.scale` | 4.0 | Amplification factor (150 raw -> 411, ~390 after soft cap by default) |
 | `rtg.highworld.softCap` | 380 | Soft cap: increments above it are compressed by `softFactor` |
 | `rtg.highworld.softFactor` | 0.2 | Compression factor above the soft cap (1 = no compression) |
-| `rtg.highworld.biomeZoom` | 3 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
+| `rtg.highworld.biomeZoom` | 1 | Extra GenLayer zoom layers for biomes (each layer linear x2, area x4; 0 = off) |
 | `rtg.highworld.stretch` | 2.0 | Horizontal terrain stretch: noise wavelengths x stretch (wider mountains/rivers/lakes, gentler slopes; 1 = off) |
-| `rtg.highworld.mountainLink` | 50 | Mountain linking: percent chance a cell with a mountain 8-neighbour is absorbed into that mountain biome (0 = off, 100 = always) |
-| `rtg.highworld.mountainLinkSteps` | 3 | Mountain-link growth steps (each step = 32 blocks; 1..8) |
+| `rtg.highworld.mountainLink` | 50 | Mountain linking (bridges only): percent chance a cell with mountain on both sides within `reach` along one axis is absorbed into that mountain biome (0 = off, 100 = always) |
+| `rtg.highworld.mountainLinkSteps` | 2 | Bridge iterations (re-rolls each step; 1..8) |
+| `rtg.highworld.mountainLinkReach` | 8 | Bridge scan distance in cells (1 cell = 4x2^biomeZoom blocks, 8 blocks at biomeZoom=1; 1..32) |
 
 With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 = 411` -> `380 + 31 x 0.2 = about 386` after the soft cap;
 174 -> 507 -> ~405; the post-`mountainCap` extreme (about 220) -> 691 -> `380 + 311 x 0.2 = about 442`
@@ -556,19 +558,20 @@ With the defaults (0.5.10), RTG's original 150-block peaks become `63 + 87 x 4 =
 `anchor + (h - anchor) x scale`; anything above `softCap` is multiplied by `softFactor`, then
 clamped to `maxY - 1`. With `softFactor` at 1 (no compression) the 447 plateau comes back.
 
-**Biome size:** `biomeZoom` defaults to 3 (since 0.5.17; 5 in 0.5.15~0.5.16) - three extra `GenLayerZoom` layers wrapped around `genBiomes`,
-i.e. biomes **x8 linear, x64 area**. The chain is shared by every
+**Biome size:** `biomeZoom` defaults to 1 (since 0.6.1; 3 = x8 in 0.5.17~0.6.0; 5 = x32 in 0.5.15~0.5.16) - one extra `GenLayerZoom` layer wrapped around `genBiomes`,
+i.e. biomes **x2 linear, x4 area**. The chain is shared by every
 biome, so BoP and other mods' biomes grow with it.
 (0.5.16 fix: Outlands' `GenLayer` never calls `getModdedBiomeSize`, so `WorldTypeEvent.BiomeSize` is never fired and
 the 0.5.10~0.5.15 `biomeZoom` had no effect at all; `BiomeProviderRTG` now wraps the zoom layers itself.)
 
-**Mountain linking (0.5.15; insertion fixed in 0.5.16; reworked in 0.6.0):** `GenLayerMountainLink` now sits after the
-vanilla zoom loop (under `GenLayerSmooth`) and before `GenLayerRiverMix` - 1 cell = 32 blocks here.
-A non-mountain cell with a mountain biome (BiomeDictionary `MOUNTAIN`) among its 8 neighbours becomes
-"the most common mountain biome among those neighbours" with `mountainLink`% chance (default 50),
-repeated `mountainLinkSteps` times (default 3, each step creeps 1 more cell = 32 blocks).
-So mountains creep outward up to 96 blocks and nearby mountains join into ranges.
-(0.5.15~0.5.17 inserted before the zoom loop, where 1 cell = 512 blocks - one link was a huge square; moved in 0.6.0.)
+**Mountain linking (0.5.15; insertion fixed in 0.5.16; moved after the zoom loop in 0.6.0; bridges only since 0.6.1):** `GenLayerMountainLink` sits after the
+vanilla zoom loop (under `GenLayerSmooth`) and before `GenLayerRiverMix` - 1 cell = 4x2^biomeZoom blocks (8 blocks at biomeZoom=1).
+**Bridges only:** a non-mountain cell qualifies only if one of the 4 axes (N-S / E-W / both diagonals) has a mountain biome
+(BiomeDictionary `MOUNTAIN`) on **both sides within `reach` cells**; it then becomes the nearer side's mountain biome with
+`mountainLink`% chance (default 50), repeated `mountainLinkSteps` times (default 2).
+So narrow bridges join nearby mountains into ranges; cells next to a mountain without a mountain on the far side stay untouched
+(no longer eats neighbouring biomes, mountains no longer balloon).
+(0.6.0's "8-neighbour, 50% x 3 steps creep" is removed; 0.5.15~0.5.17 was a 512-block-cell layer before the zoom loop.)
 
 **Horizontal terrain stretch (0.5.9):** `stretch` defaults to 2.0 - RTGWorld's simplex / cellular noise
 inputs are divided by 2, so terrain / river / lake wavelengths are doubled (wider mountains, gentler

@@ -382,6 +382,16 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 - 新属性 `rtg.highworld.mountainLinkSteps`（1..8，默认 3）；`mountainLink` 默认 20 → 50。
 - 日志：`[RTGP] mountain link: percent={} steps={} inserted={}`。
 
+### 6.15 0.6.1：biomeZoom 3 → 1（×2）；山地绵延改成「只搭桥」
+
+- `BIOME_EXTRA_ZOOMS` 默认 3 → **1**（线性 ×8 → ×2、面积 ×64 → ×4）。
+- `GenLayerMountainLink.getInts` 重写：去掉 0.6.0 的「8 邻有山 → 概率变山、迭代外爬」。
+  新规则：4 条轴（N-S / E-W / NE-SW / NW-SE）某条轴两侧 `reach` 格内都有山 → 候选桥；
+  按 percent 概率变成较近一侧的山地群系；`steps` 步迭代重掷骰。
+  新属性 `mountainLinkReach`（1..32，默认 8；1 格 = 4×2^biomeZoom 方块）；`mountainLinkSteps` 默认 3 → 2。
+  padding = (steps+1)×reach+1（保证窗口边缘的迭代结果与无限网格一致）。
+- `tryInsert(...)` 多收 reach 参数；日志加 reach。
+
 ---
 
 ## 八、这些修正的验证状态
