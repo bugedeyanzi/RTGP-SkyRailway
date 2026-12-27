@@ -41,11 +41,12 @@ public class BiomeProviderRTG extends BiomeProvider {
       this.genBiomes = agenlayer[0]; //maybe this will be needed
       this.biomeIndexLayer = agenlayer[1];
 
-      // 0.5.15（feature/biome-expand-mountains）：山地群系「绵延」。
-      // 把 GenLayerMountainLink 插进链里 GenLayerRareBiome 之后（zoom 循环之前）。
+      // 0.5.15：山地群系「绵延」。0.6.0 起该层插在 zoom 循环之后（GenLayerSmooth 下面，1 格 = 32 格方块）。
       if (SkyRailwaySupport.MOUNTAIN_LINK_PERCENT > 0) {
-          final boolean inserted = GenLayerMountainLink.tryInsert(this.genBiomes, rtgWorld.seed(), SkyRailwaySupport.MOUNTAIN_LINK_PERCENT);
-          Logger.info("[RTGP] mountain link: percent={} inserted={}", SkyRailwaySupport.MOUNTAIN_LINK_PERCENT, inserted);
+          final boolean inserted = GenLayerMountainLink.tryInsert(this.genBiomes, rtgWorld.seed(),
+              SkyRailwaySupport.MOUNTAIN_LINK_PERCENT, SkyRailwaySupport.MOUNTAIN_LINK_STEPS);
+          Logger.info("[RTGP] mountain link: percent={} steps={} inserted={}",
+              SkyRailwaySupport.MOUNTAIN_LINK_PERCENT, SkyRailwaySupport.MOUNTAIN_LINK_STEPS, inserted);
       }
 
       // 0.5.16：Outlands 0.13.2 的 GenLayer.initializeAllBiomeGenerators 里没有 Forge 的

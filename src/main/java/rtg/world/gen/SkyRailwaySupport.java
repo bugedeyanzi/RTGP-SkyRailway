@@ -42,7 +42,8 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.softFactor=0.2} 软上限之上的压缩系数（1 = 不压缩）</li>
  *   <li>{@code -Drtg.highworld.biomeZoom=3} 群系 GenLayer 额外 zoom 层数（每层线性 ×2）</li>
  *   <li>{@code -Drtg.highworld.stretch=2.0} 地形横向拉伸：噪声波长 × stretch（山体/河流/湖泊更宽）</li>
- *   <li>{@code -Drtg.highworld.mountainLink=20} 山地群系绵延：相邻山地的格子按这个百分比被并进山地（0=关，100=总是）</li>
+ *   <li>{@code -Drtg.highworld.mountainLink=50} 山地群系绵延：8 邻有山地的格子按这个百分比被并进山地（0=关，100=总是）</li>
+ *   <li>{@code -Drtg.highworld.mountainLinkSteps=3} 山地绵延扩散步数（每步 32 格方块；1..8）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
@@ -77,12 +78,17 @@ public final class SkyRailwaySupport {
      */
     public static final float TERRAIN_STRETCH = stretchProperty("rtg.highworld.stretch", 2.0f);
     /**
-     * 山地群系绵延（0.5.15 分支实验）：{@code GenLayerMountainLink} 里，
-     * 与山地群系（BiomeDictionary MOUNTAIN）相邻的格子按这个百分比被并进山地。
-     * 插在 zoom 循环之前，1 格会被后面的 zoom 链放大成 2^biomeZoom 格 → 山地伸出去连成山脉。
-     * 0 = 关闭；100 = 总是并。默认 20。
+     * 山地群系绵延（0.5.15 引入；0.6.0 重做）：{@code GenLayerMountainLink} 里，
+     * 8 邻有山地群系（BiomeDictionary MOUNTAIN）的格子按这个百分比被并进山地。
+     * 层插在 zoom 循环之后（GenLayerSmooth 下面）→ 1 格 = 32 格方块。
+     * 0 = 关闭；100 = 总是并。0.6.0 起默认 50（原来 20）。
      */
-    public static final int MOUNTAIN_LINK_PERCENT = percentProperty("rtg.highworld.mountainLink", 20);
+    public static final int MOUNTAIN_LINK_PERCENT = percentProperty("rtg.highworld.mountainLink", 50);
+    /**
+     * 山地绵延的扩散步数（0.6.0）：每步可再往外爬 1 格（32 格方块），默认 3 → 最多 96 格。
+     * 夹在 1..8；越界警告并夹取，非法回落默认值。
+     */
+    public static final int MOUNTAIN_LINK_STEPS = stepsProperty("rtg.highworld.mountainLinkSteps", 3);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {
@@ -143,6 +149,26 @@ public final class SkyRailwaySupport {
             if (v < 0 || v > 100) {
                 final int clamped = Math.max(0, Math.min(100, v));
                 rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 0..100 - clamped to {}.", key, v, clamped);
+                return clamped;
+            }
+            return v;
+        } catch (final NumberFormatException e) {
+            rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
+            return fallback;
+        }
+    }
+
+    /** 扩散步数：夹在 1..8（越界警告并夹取）；非法 → 警告并回落默认值。 */
+    private static int stepsProperty(final String key, final int fallback) {
+        final String raw = System.getProperty(key);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            final int v = Integer.parseInt(raw.trim());
+            if (v < 1 || v > 8) {
+                final int clamped = Math.max(1, Math.min(8, v));
+                rtg.api.util.Logger.warn("[RTGP] -D{}={} is outside 1..8 - clamped to {}.", key, v, clamped);
                 return clamped;
             }
             return v;

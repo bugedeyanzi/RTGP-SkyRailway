@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 —— 山地绵延重做：链接层挪到 zoom 之后（1 格 32 格方块）+ 8 邻 + 多步
+
+0.5.17 实测「有味道了，但山体链接段过大、噪声过小、更多山连不上」。
+
+- **插入点挪到 zoom 循环之后**（`GenLayerSmooth` 下面、`GenLayerRiverMix` 之前）：
+  1 格 = **32 格方块**（0.5.15~0.5.17 是 zoom 循环之前的 512 格方块 → 一连上就是一大块方形）。
+- **8 邻 + 多步**：新属性 `rtg.highworld.mountainLinkSteps`（默认 **3**，1..8）——
+  每步可再往外爬 1 格（32 格方块），最多 96 格；每格变成「8 邻里出现最多的那个山地群系」。
+- `rtg.highworld.mountainLink` 默认 **20 → 50**（噪声更多、更容易连上）。
+- 日志：`[RTGP] mountain link: percent=50 steps=3 inserted=true`
+- 版本号 9.1.0-0.5.17 → **9.1.0-0.6.0**（feature/biome-expand-mountains 并入 main）
+- 未实机。
+
 ## 0.5.17 —— biomeZoom 默认 5 → 3（×32 → ×8）
 
 - 0.5.16 实机后觉得 ×32 太大 → `rtg.highworld.biomeZoom` 默认 **3**（3 层 zoom → 群系**线性 ×8、面积 ×64**）。

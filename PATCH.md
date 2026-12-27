@@ -373,6 +373,15 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 `SkyRailwaySupport.BIOME_EXTRA_ZOOMS` 的默认值（`rtg.highworld.biomeZoom`）5 → 3：
 3 层 `GenLayerZoom` → 群系线性 ×8、面积 ×64（0.5.15~0.5.16 曾默认 5 → ×32 / ×1024，实测后太大）。
 
+### 6.14 0.6.0：山地绵延重做（zoom 之后 / 8 邻 / 多步 / percent 50）
+
+- `GenLayerMountainLink.tryInsert` 改为找生物群系主链上的 `GenLayerSmooth`（biomePatternGeneratorChain 的链头，
+  正好在 vanilla zoom 循环之后），把本层插在它和它的 parent 之间。1 格 512 → **32 格方块**。
+- `getInts`：8 邻（原来 4 邻）+ `steps` 步迭代（默认 3）；每步按 percent 概率把邻山格变成
+  「8 邻里出现最多的那个山地群系」；随机种子混进 step。
+- 新属性 `rtg.highworld.mountainLinkSteps`（1..8，默认 3）；`mountainLink` 默认 20 → 50。
+- 日志：`[RTGP] mountain link: percent={} steps={} inserted={}`。
+
 ---
 
 ## 八、这些修正的验证状态
