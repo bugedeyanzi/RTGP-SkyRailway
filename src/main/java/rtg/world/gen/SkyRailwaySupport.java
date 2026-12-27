@@ -45,8 +45,6 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.mountainLink=50} 山地群系绵延：只在两座山之间搭桥（两侧 reach 格内都有山才按此概率变山；0=关，100=总是）</li>
  *   <li>{@code -Drtg.highworld.mountainLinkSteps=2} 搭桥迭代步数（每步重掷骰；1..8）</li>
  *   <li>{@code -Drtg.highworld.mountainLinkReach=8} 桥接扫描距离（格，每格 = 4×2^biomeZoom 方块；1..32）</li>
- *   <li>{@code -Drtg.highworld.boostBeachArea=24} 单独放大：沙滩的最终面积倍数（相对原版，含 biomeZoom；默认 24 → 线性 ×4.9；≤1 关闭）</li>
- *   <li>{@code -Drtg.highworld.boostPlainsArea=5} 单独放大：平原的最终面积倍数（相对原版，含 biomeZoom；默认 5 → 线性 ×2.24；≤1 关闭）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
@@ -96,20 +94,6 @@ public final class SkyRailwaySupport {
      * 单位是 GenLayer 格 = 4 × 2^biomeZoom 格方块（biomeZoom=1 → 8 格）。默认 8；夹在 1..32。
      */
     public static final int MOUNTAIN_LINK_REACH = reachProperty("rtg.highworld.mountainLinkReach", 8);
-    /**
-     * 单独放大沙滩（0.6.2 分支 feature/beach-plains-boost，0.2 起拆成两个值）：
-     * {@code GenLayerBiomeBoost} 只对 沙滩（BiomeDictionary BEACH）做重采样放大，其他群系完全不动。
-     * 值 = **最终面积倍数（相对原版，已含 biomeZoom 的 ×2^biomeZoom）**。
-     * 默认 24 → 总线性 ×√24 ≈ 4.90；实现里在 biomeZoom 之上乘 √24 / 2^biomeZoom（biomeZoom=1 → ×2.449）。
-     * ≤1 = 关闭（夹在 1..1024）。
-     */
-    public static final float BOOST_BEACH_AREA = boostAreaProperty("rtg.highworld.boostBeachArea", 24.0f);
-    /**
-     * 单独放大平原（0.6.2 分支 feature/beach-plains-boost，0.2 起拆成两个值）：
-     * BiomeDictionary PLAINS 的最终面积倍数（相对原版，已含 biomeZoom）。
-     * 默认 5 → 总线性 ×√5 ≈ 2.24；实现里在 biomeZoom 之上乘 √5 / 2^biomeZoom（biomeZoom=1 → ×1.118）。≤1 = 关闭。
-     */
-    public static final float BOOST_PLAINS_AREA = boostAreaProperty("rtg.highworld.boostPlainsArea", 5.0f);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {
@@ -217,19 +201,6 @@ public final class SkyRailwaySupport {
             rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
             return fallback;
         }
-    }
-
-    /** boost*Area（最终面积倍数）：≤1 = 关闭（返回 1）；>1024 夹到 1024；非法 → floatProperty 已回落默认值。 */
-    private static float boostAreaProperty(final String key, final float fallback) {
-        final float v = floatProperty(key, fallback);
-        if (v <= 1f) {
-            return 1f;
-        }
-        if (v > 1024f) {
-            rtg.api.util.Logger.warn("[RTGP] -D{}={} is above 1024 - clamped to 1024.", key, v);
-            return 1024f;
-        }
-        return v;
     }
 
     /** stretch 必须在 1..16；越界/非法 → 警告并回落默认值。 */

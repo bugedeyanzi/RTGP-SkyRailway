@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.4 —— 撤掉沙滩/平原单独放大，群系大小只由全局 biomeZoom 控制
+
+- 0.6.3 实测「没看见仙人掌了，但是沙滩又太大了」→ 撤掉 `GenLayerBiomeBoost`（0.6.2 引入的沙滩/平原单独放大）：
+  - 删除 `rtg/world/biome/GenLayerBiomeBoost.java`；
+  - `SkyRailwaySupport` 去掉 `BOOST_BEACH_AREA` / `BOOST_PLAINS_AREA` / `boostAreaProperty`；
+  - `BiomeProviderRTG` 去掉 boost 插入与日志；
+  - README 去掉 `boostBeachArea` / `boostPlainsArea` 行与说明。
+- 现在群系大小**只由全局 `biomeZoom` 控制**：默认 `biomeZoom=1` → 相对原版线性 ×2、面积 ×4；
+  可用 `-Drtg.highworld.biomeZoom=N`（0..8）调。
+- 保留：0.6.3 的仙人掌修复；0.6.1 的山地绵延只搭桥（mountainLink=50 / steps=2 / reach=8）。
+- 版本号 9.1.0-0.6.3 → 9.1.0-0.6.4
+- 未实机。
+
 ## 0.6.3 —— 仙人掌修复（红土高原 / 沙滩不再长仙人掌）+ 合并 feature/beach-plains-boost
 
 - 合并分支 feature/beach-plains-boost（0.6.2-beach-plains-boost-0.1 ~ 0.3）：单独放大沙滩（面积 ×24）与平原（面积 ×5）的 `GenLayerBiomeBoost`（`boostBeachArea` / `boostPlainsArea`）。

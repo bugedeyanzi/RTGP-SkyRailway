@@ -51,22 +51,6 @@ public class BiomeProviderRTG extends BiomeProvider {
               SkyRailwaySupport.MOUNTAIN_LINK_REACH, inserted);
       }
 
-      // 0.6.2 分支（feature/beach-plains-boost）：单独放大沙滩 + 平原，其他群系不动。
-      // boostBeachArea / boostPlainsArea 是「最终面积倍数（相对原版，含 biomeZoom 的 ×2^biomeZoom）」：
-      // 在 biomeZoom 之上要乘的线性倍数 = √面积 / 2^biomeZoom。
-      if (SkyRailwaySupport.BOOST_BEACH_AREA > 1f || SkyRailwaySupport.BOOST_PLAINS_AREA > 1f) {
-          final double zoomFactor = (double) (1 << SkyRailwaySupport.BIOME_EXTRA_ZOOMS);
-          final double beachScale = SkyRailwaySupport.BOOST_BEACH_AREA > 1f
-              ? Math.sqrt(SkyRailwaySupport.BOOST_BEACH_AREA) / zoomFactor : 1.0D;
-          final double plainsScale = SkyRailwaySupport.BOOST_PLAINS_AREA > 1f
-              ? Math.sqrt(SkyRailwaySupport.BOOST_PLAINS_AREA) / zoomFactor : 1.0D;
-          final boolean boostInserted = GenLayerBiomeBoost.tryInsert(this.genBiomes, rtgWorld.seed(),
-              beachScale, plainsScale);
-          Logger.info("[RTGP] biome boost: beach area x{} (scale x{}) plains area x{} (scale x{}) inserted={}",
-              SkyRailwaySupport.BOOST_BEACH_AREA, (float) beachScale,
-              SkyRailwaySupport.BOOST_PLAINS_AREA, (float) plainsScale, boostInserted);
-      }
-
       // 0.5.16：Outlands 0.13.2 的 GenLayer.initializeAllBiomeGenerators 里没有 Forge 的
       // getModdedBiomeSize(worldType, i) 调用（Outlands 的 GenLayer patch 只保留了方法定义），
       // 所以 WorldTypeEvent.BiomeSize 永远不发 → 0.5.10~0.5.15 的 biomeZoom 实际从未生效。

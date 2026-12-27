@@ -419,6 +419,12 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
   `initConfig()` 里 `ALLOW_CACTUS` 默认 true → false。
 - 版本 9.1.0-0.6.3；合并 feature/beach-plains-boost。
 
+### 6.20 0.6.4：撤掉 GenLayerBiomeBoost（沙滩/平原单独放大）—— 群系只由全局 biomeZoom 控制
+
+- 删除 `GenLayerBiomeBoost.java`；`BiomeProviderRTG` 去掉 boost 插入块；
+  `SkyRailwaySupport` 去掉 `BOOST_BEACH_AREA` / `BOOST_PLAINS_AREA` / `boostAreaProperty`；README 去掉 boost 参数行与段落。
+- 群系大小回到全由 `biomeZoom`（默认 1 → 线性 ×2、面积 ×4）控制。
+
 ---
 
 ## 八、这些修正的验证状态
