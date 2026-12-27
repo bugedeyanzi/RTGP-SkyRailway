@@ -729,7 +729,7 @@ public class ChunkGeneratorRTG implements IChunkGenerator {
     }  
     
     private void setMesaPlauteauBiomes() {
-    	mesaPlateauBiome = new boolean[256];
+    	mesaPlateauBiome = new boolean[RTGAPI.getMaxBiomeIDs()]; // 0.6.5: 按 biome id 下标 → 用动态大小（REID 下 65536）
     	mesaPlateauBiome[Biome.getIdForBiome(Biomes.MESA_CLEAR_ROCK)]  = true;
     	mesaPlateauBiome[Biome.getIdForBiome(Biomes.MESA_ROCK)]  = true;
     	mesaPlateauBiome[Biome.getIdForBiome(Biomes.MUTATED_MESA)]  = true;

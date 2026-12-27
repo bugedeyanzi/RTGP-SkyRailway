@@ -112,7 +112,7 @@ public final class RTGAPI {
         	ResourceLocation location = registries.next();
         	Biome biome = Biome.REGISTRY.getObject(location);
         	int ID  = Biome.REGISTRY.getIDForObject(biome);
-        	result = Math.max(result, ID);
+        	result = Math.max(result, ID + 1); // 0.6.5: 数组长度要用「最大 id + 1」（id 可为 256+，REID）
         }
         return result;
     }
