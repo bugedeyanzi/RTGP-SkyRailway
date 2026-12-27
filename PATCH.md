@@ -392,6 +392,14 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
   padding = (steps+1)×reach+1（保证窗口边缘的迭代结果与无限网格一致）。
 - `tryInsert(...)` 多收 reach 参数；日志加 reach。
 
+### 6.16 0.6.2-beach-plains-boost-0.1（分支）：单独放大沙滩 + 平原（面积 ×3）
+
+`GenLayerBiomeBoost`：重采样式放大，只影响 BiomeDictionary `BEACH` / `PLAINS`。
+对每个输出格 (x,z) 同时取 `parent.getInts` 的 normals（`base(x,z)`）与按 1/s 缩放坐标的粗样本
+（`floor(x/s)`, s=√boostArea）；粗样本是目标群系 → 用粗样本值（面积 ×3），否则用 base。
+插在 `GenLayerSmooth` 下面 —— 在 MountainLink 之后插入 → 链顺序 Smooth → Boost → MountainLink → zoom 链。
+`boostArea` 默认 3.0（≤1 关闭，>64 夹到 64）。
+
 ---
 
 ## 八、这些修正的验证状态

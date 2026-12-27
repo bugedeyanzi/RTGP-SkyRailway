@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.2-beach-plains-boost-0.1 —— 分支：单独放大沙滩 + 平原（面积 ×3）
+
+（分支 feature/beach-plains-boost，不在 main；基于 0.6.1。分支版本数 0.1 = 第 1 版）
+
+- 新 `GenLayerBiomeBoost`（插在 `GenLayerSmooth` 下面，跟 `GenLayerMountainLink` 同一个位置）：
+  只对 沙滩（BiomeDictionary `BEACH`）+ 平原（`PLAINS`）做「重采样放大」：
+  每个输出格先取正常样本 `base(x,z)`，再按 1/√3 的坐标取粗样本 `coarse(⌊x/√3⌋,⌊z/√3⌋)`；
+  粗样本是沙滩/平原就用它（**面积 ×3、线性 ×√3**），否则用 `base` —— 其他群系完全不动。
+- 新属性 `rtg.highworld.boostArea`（默认 3.0；≤1 = 关闭）。
+- 日志：`[RTGP] biome boost: area x3.0 (linear x1.7320508) beach+plains inserted=true`
+- 版本号 9.1.0-0.6.1 → 9.1.0-0.6.2-beach-plains-boost-0.1
+- 未实机。
+
 ## 0.6.1 —— biomeZoom 默认 3 → 1（×2）+ 山地绵延改成「只搭桥」
 
 0.6.0 实测反馈：「除了山地群系外的群系，都感觉过大了」+「山地绵延连着其他群系一起生成」。

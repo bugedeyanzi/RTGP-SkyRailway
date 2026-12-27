@@ -45,6 +45,7 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.mountainLink=50} 山地群系绵延：只在两座山之间搭桥（两侧 reach 格内都有山才按此概率变山；0=关，100=总是）</li>
  *   <li>{@code -Drtg.highworld.mountainLinkSteps=2} 搭桥迭代步数（每步重掷骰；1..8）</li>
  *   <li>{@code -Drtg.highworld.mountainLinkReach=8} 桥接扫描距离（格，每格 = 4×2^biomeZoom 方块；1..32）</li>
+ *   <li>{@code -Drtg.highworld.boostArea=3.0} 单独放大沙滩+平原的面积倍数（默认 3 → 线性 ×√3；≤1 关闭）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
@@ -94,6 +95,12 @@ public final class SkyRailwaySupport {
      * 单位是 GenLayer 格 = 4 × 2^biomeZoom 格方块（biomeZoom=1 → 8 格）。默认 8；夹在 1..32。
      */
     public static final int MOUNTAIN_LINK_REACH = reachProperty("rtg.highworld.mountainLinkReach", 8);
+    /**
+     * 单独放大沙滩 + 平原（0.6.2 分支 feature/beach-plains-boost）：
+     * {@code GenLayerBiomeBoost} 只对 沙滩（BiomeDictionary BEACH）+ 平原（PLAINS）做重采样放大，
+     * 其他群系完全不动。值 = 面积倍数，默认 3.0（线性 ×√3 ≈ 1.732）；≤1 = 关闭（夹在 1..64）。
+     */
+    public static final float BOOST_AREA = boostAreaProperty("rtg.highworld.boostArea", 3.0f);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {
@@ -201,6 +208,19 @@ public final class SkyRailwaySupport {
             rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
             return fallback;
         }
+    }
+
+    /** boostArea：≤1 = 关闭（返回 1）；>64 夹到 64；非法 → floatProperty 已回落默认值。 */
+    private static float boostAreaProperty(final String key, final float fallback) {
+        final float v = floatProperty(key, fallback);
+        if (v <= 1f) {
+            return 1f;
+        }
+        if (v > 64f) {
+            rtg.api.util.Logger.warn("[RTGP] -D{}={} is above 64 - clamped to 64.", key, v);
+            return 64f;
+        }
+        return v;
     }
 
     /** stretch 必须在 1..16；越界/非法 → 警告并回落默认值。 */
