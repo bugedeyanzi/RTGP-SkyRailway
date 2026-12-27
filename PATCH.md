@@ -407,6 +407,10 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 - `GenLayerBiomeBoost` 两套独立粗采样（beach / plains 各一套网格），`typeOf()` 返回位标志（1=BEACH, 2=PLAINS）。
 - `boostAreaProperty` 上限 64 → 1024。
 
+### 6.18 0.6.2-beach-plains-boost-0.3：平原面积 6 → 5 倍
+
+`BOOST_PLAINS_AREA` 默认 6.0 → 5.0（总线性 √5 ≈ 2.24；s = √5/2 ≈ 1.118）；其它不变。
+
 ---
 
 ## 八、这些修正的验证状态

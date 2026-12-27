@@ -19,7 +19,7 @@ import net.minecraftforge.common.BiomeDictionary;
  * （= 把这类群系在原地放大 s 倍，面积 ×s²），否则用 base。
  *
  * <p>0.2 起沙滩和平原用**两套独立的 s**（s = √(最终面积倍数) / 2^biomeZoom，由 BiomeProviderRTG 算好传入）：
- * 沙滩默认面积 ×24（s≈2.449）、平原默认面积 ×6（s≈1.2247）（biomeZoom=1 时）。
+ * 沙滩默认面积 ×24（s≈2.449）、平原默认面积 ×5（s≈1.118）（biomeZoom=1 时）。
  *
  * <p>位置：和 GenLayerMountainLink 一样插在 GenLayerSmooth 下面（zoom 循环之后）。
  */

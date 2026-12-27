@@ -46,7 +46,7 @@ import rtg.api.world.biome.IRealisticBiome;
  *   <li>{@code -Drtg.highworld.mountainLinkSteps=2} 搭桥迭代步数（每步重掷骰；1..8）</li>
  *   <li>{@code -Drtg.highworld.mountainLinkReach=8} 桥接扫描距离（格，每格 = 4×2^biomeZoom 方块；1..32）</li>
  *   <li>{@code -Drtg.highworld.boostBeachArea=24} 单独放大：沙滩的最终面积倍数（相对原版，含 biomeZoom；默认 24 → 线性 ×4.9；≤1 关闭）</li>
- *   <li>{@code -Drtg.highworld.boostPlainsArea=6} 单独放大：平原的最终面积倍数（相对原版，含 biomeZoom；默认 6 → 线性 ×2.45；≤1 关闭）</li>
+ *   <li>{@code -Drtg.highworld.boostPlainsArea=5} 单独放大：平原的最终面积倍数（相对原版，含 biomeZoom；默认 5 → 线性 ×2.24；≤1 关闭）</li>
  * </ul>
  *
  * <p>放大公式是 {@code anchor + (h - anchor) * scale}。0.5.10 起 scale 默认 4.0：
@@ -107,9 +107,9 @@ public final class SkyRailwaySupport {
     /**
      * 单独放大平原（0.6.2 分支 feature/beach-plains-boost，0.2 起拆成两个值）：
      * BiomeDictionary PLAINS 的最终面积倍数（相对原版，已含 biomeZoom）。
-     * 默认 6 → 总线性 ×√6 ≈ 2.45；实现里在 biomeZoom 之上乘 √6 / 2^biomeZoom（biomeZoom=1 → ×1.2247）。≤1 = 关闭。
+     * 默认 5 → 总线性 ×√5 ≈ 2.24；实现里在 biomeZoom 之上乘 √5 / 2^biomeZoom（biomeZoom=1 → ×1.118）。≤1 = 关闭。
      */
-    public static final float BOOST_PLAINS_AREA = boostAreaProperty("rtg.highworld.boostPlainsArea", 6.0f);
+    public static final float BOOST_PLAINS_AREA = boostAreaProperty("rtg.highworld.boostPlainsArea", 5.0f);
 
     /** 读 float 系统属性：缺失 → 默认值；解析失败/非有限值 → 警告一次并回落默认值（不抛异常）。 */
     private static float floatProperty(final String key, final float fallback) {

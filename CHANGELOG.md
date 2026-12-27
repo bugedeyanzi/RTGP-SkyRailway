@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2-beach-plains-boost-0.3 —— 平原面积 6 → 5 倍
+
+（分支 feature/beach-plains-boost 第 3 版；基于 0.6.1）
+
+- 0.2 实测「都差不多合适，再改一下 5 倍平原面积」→ `rtg.highworld.boostPlainsArea` 默认 **6 → 5**
+  （最终面积 ×5 → 总线性 √5 ≈ 2.24；biomeZoom=1 时 s = √5/2 ≈ 1.118）。
+- 沙滩不变（`boostBeachArea`=24）；其它同 0.2。
+- 版本号 9.1.0-0.6.2-beach-plains-boost-0.2 → 9.1.0-0.6.2-beach-plains-boost-0.3
+- 未实机。
+
 ## 0.6.2-beach-plains-boost-0.2 —— 沙滩 面积 ×24、平原 面积 ×6（boost 拆成两个值）
 
 （分支 feature/beach-plains-boost 第 2 版；基于 0.6.1）
