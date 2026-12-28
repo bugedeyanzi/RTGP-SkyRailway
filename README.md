@@ -12,6 +12,10 @@
 ---
 
 
+<p align="center">
+  <img src="docs/rtgp-skyrailway-icon-512.png" alt="RTGP-SkyRailway 图标 / icon" width="180">
+</p>
+
 # RTGP-SkyRailway · RTGP-天路
 
 简称 **RTGP-SR**。寓意：**我们终将突破层层困难，取得成功。**
