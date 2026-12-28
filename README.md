@@ -41,7 +41,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[RTGP-SkyRailway-1.12.2-9.1.0-0.6.4.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.6.4/RTGP-SkyRailway-1.12.2-9.1.0-0.6.4.jar)** · 2,382,035 字节 · 点一下直接下，无需登录 · 0.6.4 未实机（0.5.16 / 0.5.17 已实机测试，Outlands 0.13.2） |
+> | 下载 | **[RTGP-SkyRailway-1.12.2-0.6.6.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.6.6/RTGP-SkyRailway-1.12.2-0.6.6.jar)** · 2,382,047 字节 · 点一下直接下，无需登录 · 0.6.6 未实机（0.5.16 / 0.5.17 已实机测试，Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 正常，最高山 285，448 边界可用；0.5.9 实测最高 310、偏秃、群系偏小 → 0.5.10 调 scale 4.0 / biomeZoom 4 / 高海拔补矿（未实机）** |
 > | 代码审查 | ✅ 有：0.5.7 复审 6 条（0.5.8 已修） |
@@ -194,7 +194,7 @@ modid 都是 `rtg`，不能共存。
 
 ### 3. 放 jar
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.6.4.jar` 放进 `mods`。
+`RTGP-SkyRailway-1.12.2-0.6.6.jar` 放进 `mods`。
 
 
 **不要**用带 `-dev` / `-sources` / `-javadoc` 后缀的 —— `-dev` 是没 reobf 的开发包，游戏里加载不了。
@@ -507,7 +507,7 @@ Same modid (`rtg`); they cannot coexist.
 
 ### 3. Drop the jar in
 
-`RTGP-SkyRailway-1.12.2-9.1.0-0.6.4.jar` goes into `mods`.
+`RTGP-SkyRailway-1.12.2-0.6.6.jar` goes into `mods`.
 
 
 Do **not** use the `-dev` / `-sources` / `-javadoc` variants - the `-dev` jar is not reobfuscated
