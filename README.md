@@ -168,9 +168,10 @@ max_world_y ∈ [256, 512]
 | **CaveBiomesAPI**（洞穴群系 API） | 1.1.6 | 提供世界高度扩展与段数组扩容，不装会 `NoClassDefFoundError` |
 | **MixinBooter**（Mixin 引导器） | 12.6+ | CaveBiomesAPI 的 mixin 靠它加载 |
 
-| 可选 | 版本 |
-|---|---|
-| Biomes O' Plenty（超多生物群系） | 7.0.1.2445 |
+| 可选 | 版本 | 说明 |
+|---|---|---|
+| Biomes O' Plenty（超多生物群系） | 7.0.1.2445 | 兼容支持 |
+| **Roughly Enough IDs（REID，modid `jeid`）** | 2.x（1.12.2） | **联动**：装了之后群系 id 上限从 256 扩到 65536（`highestBiomeID` / `mesaPlateauBiome` 自 0.6.6 已适配）；不装还是 256、行为不变。REID 会改存档格式（1.13 格式），装过 REID 的存档去掉 REID 会坏档 |
 
 ## 五、安装
 
@@ -479,9 +480,10 @@ Both were raised, otherwise a correct sampling range still produces nothing up h
 | **CaveBiomesAPI** | 1.1.6 | Provides the height extension and section-array resizing; missing it causes `NoClassDefFoundError` |
 | **MixinBooter** | 12.6+ | CaveBiomesAPI's mixins are loaded through it |
 
-| Optional | Version |
-|---|---|
-| Biomes O' Plenty | 7.0.1.2445 |
+| Optional | Version | Notes |
+|---|---|---|
+| Biomes O' Plenty | 7.0.1.2445 | supported |
+| **Roughly Enough IDs (REID, modid `jeid`)** | 2.x (1.12.2) | **Integration**: raises the biome ID limit from 256 to 65536 (our `highestBiomeID` / `mesaPlateauBiome` have been ready since 0.6.6); without it nothing changes (256). REID changes the save format (1.13 style); a world saved with REID breaks if REID is removed |
 
 ## 5. Installation
 
