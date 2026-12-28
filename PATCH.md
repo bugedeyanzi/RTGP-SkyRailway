@@ -425,6 +425,13 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
   `SkyRailwaySupport` 去掉 `BOOST_BEACH_AREA` / `BOOST_PLAINS_AREA` / `boostAreaProperty`；README 去掉 boost 参数行与段落。
 - 群系大小回到全由 `biomeZoom`（默认 1 → 线性 ×2、面积 ×4）控制。
 
+### 6.21 0.6.6：REID 兼容（>255 群系 id 铺路）
+
+- `RTGAPI.highestBiomeID()`：`Math.max(result, ID)` → `Math.max(result, ID + 1)`（`BIOME_IDS` 数组长度 = 最大 id + 1）。
+- `ChunkGeneratorRTG.mesaPlateauBiome`：`new boolean[256]` → `new boolean[RTGAPI.getMaxBiomeIDs()]`（REID 下 65536）。
+- 没装 REID 时两处都退化回原值（256 / 256），行为不变。
+- 版本号去掉上游 `9.1.0-` 前缀（`9.1.0-0.6.4` → `0.6.6`）。
+
 ---
 
 ## 八、这些修正的验证状态

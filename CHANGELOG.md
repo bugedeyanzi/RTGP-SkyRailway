@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.6 —— REID 兼容：为 >255 群系 id 铺路（合入 feature/china-terrain 的 REID 部分）
+
+- 从分支 feature/china-terrain（0.6.5-china-terrain-0.1）只合入 REID 相关两处（T01 新群系留在分支，不进主线）：
+  - `RTGAPI.highestBiomeID()` 差一：`Math.max(result, ID)` → `Math.max(result, ID + 1)`（最大 id ≥ 256 时 `BIOME_IDS[ID]` 原来会越界）。
+  - `ChunkGeneratorRTG.mesaPlateauBiome`：`new boolean[256]` → `new boolean[RTGAPI.getMaxBiomeIDs()]`（`isMesaPlateau(i)` 用 biome id 当下标）。
+- 装了 REID（Roughly Enough IDs，modid jeid）时：群系 id 上限 65536（Chunk 群系存 int[]；`trySetIntBiomeArray` 反射已接上）。
+- 没装 REID 时两处都退化回原值（256 / 256），行为不变。
+- **版本号去掉上游 `9.1.0-` 前缀**：`9.1.0-0.6.4` → `0.6.6`（以后版本号就是 `0.6.x`）。
+- 未实机。
+
 ## 0.6.4 —— 撤掉沙滩/平原单独放大，群系大小只由全局 biomeZoom 控制
 
 - 0.6.3 实测「没看见仙人掌了，但是沙滩又太大了」→ 撤掉 `GenLayerBiomeBoost`（0.6.2 引入的沙滩/平原单独放大）：
