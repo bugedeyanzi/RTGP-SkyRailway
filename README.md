@@ -172,6 +172,8 @@ max_world_y ∈ [256, 512]
 |---|---|---|
 | Biomes O' Plenty（超多生物群系） | 7.0.1.2445 | 兼容支持 |
 | **Roughly Enough IDs（REID，modid `jeid`）** | 2.x（1.12.2） | **联动**：装了之后群系 id 上限从 256 扩到 65536（`highestBiomeID` / `mesaPlateauBiome` 自 0.6.6 已适配）；不装还是 256、行为不变。REID 会改存档格式（1.13 格式），装过 REID 的存档去掉 REID 会坏档 |
+| **[RTGP-ChinaTerrain](https://github.com/bugedeyanzi/RTGP-ChinaTerrain)（RTGP-中国地形 / RTGP-CT）** | 0.1.0 | **联动**：中国地貌原型的新群系扩展（横断岭谷、川中丘陵、喀斯特峰林、黄土高原…；编号 T01–T16）；依赖 RTGP-SkyRailway（`rtg`），群系 id 超过 255 需装 REID |
+| **[RTGP-RoadWorks](https://github.com/bugedeyanzi/RTGP-RoadWorks)（RTGP-路工 / RTGP-RW）** | 0.1.0（MVP 开发中） | **联动**：为 RTGP-SkyRailway 的世界生成道路网络（modid `rtgproads`，硬依赖 `rtg` + `cavebiomesapi`） |
 
 ## 五、安装
 
@@ -484,6 +486,8 @@ Both were raised, otherwise a correct sampling range still produces nothing up h
 |---|---|---|
 | Biomes O' Plenty | 7.0.1.2445 | supported |
 | **Roughly Enough IDs (REID, modid `jeid`)** | 2.x (1.12.2) | **Integration**: raises the biome ID limit from 256 to 65536 (our `highestBiomeID` / `mesaPlateauBiome` have been ready since 0.6.6); without it nothing changes (256). REID changes the save format (1.13 style); a world saved with REID breaks if REID is removed |
+| **[RTGP-ChinaTerrain](https://github.com/bugedeyanzi/RTGP-ChinaTerrain) (RTGP-CT)** | 0.1.0 | **Integration**: China-landform biome expansion for RTGP-SkyRailway (Hengduan ridges, Sichuan hills, karst, loess plateau …; T01–T16). Requires RTGP-SkyRailway (`rtg`); biome IDs above 255 need REID |
+| **[RTGP-RoadWorks](https://github.com/bugedeyanzi/RTGP-RoadWorks) (RTGP-RW)** | 0.1.0 (MVP in development) | **Integration**: procedural road network for RTGP-SkyRailway worlds (modid `rtgproads`, hard deps `rtg` + `cavebiomesapi`) |
 
 ## 5. Installation
 
