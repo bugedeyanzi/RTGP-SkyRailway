@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.7 —— 0.6.6 审查修复（3 Major / 7 Nit）+ 像素图标进 jar
+
+- 依据 `RTGP-SkyRailway-0.6.6-代码审查.md`：
+  - **M1** `ChunkGeneratorRTG.isMesaPlateau`：守卫 `Id > 255` → `Id < 0 || Id >= mesaPlateauBiome.length`（REID 下 id>255 才真正生效，口径统一）。
+  - **M2** `SkyRailwayOres`：补矿带按每种矿的「原版上限」起算——煤从 128 起（避开原版 0..127）、铁从 64 起，整段密度真正「原版 ×1」（原来 64..127 的煤是 ×2）。
+  - **M3** `SkyRailwayOres`：加区块门限——区块 64 以上没有实心方块（海洋/平原）就直接跳过，不再每区块白跑 180 条矿脉。
+  - **Nit1** `GenLayerMountainLink`：`catch (Throwable)` → `catch (Exception | LinkageError)`。
+  - **Nit2** `MOUNTAIN_CACHE`：`HashMap` → `ConcurrentHashMap`。
+  - **Nit3** `EventHandlerCommon`：删两个未使用 import（`WorldTypeEvent` / `WorldTypeRTG`）。
+  - **Nit4** `WorldGenCacti`：删掉已成死字段的 `sand`（构造函数签名不变）。
+  - **Nit5** `PATCH.md` 头部「最后同步」→ 0.6.7。
+  - **Nit6** `SkyRailwayOres.oreBand`：去掉 `Math.max(1, …)`——`vanillaCount<=0` 或算出 0 时直接不生成。
+  - **Nit7** `SkyRailwaySupport`：`scale` / `softCap` 加 `> 0` 校验，非法 → 警告 + 回落默认值。
+  - Nit8（构建链遗留）/ Nit9（REID 下 SparseList 线性扩张）本轮未处理。
+- **图标进 jar**：`src/main/resources/rtgp-skyrailway-icon.png`（512×512 像素图标），`mcmod.info` 的 `logoFile` 从 `rtg-logo.png` → 新图标（启动器模组列表可显示）。
+- 版本号 0.6.6 → 0.6.7
+- 未实机。
+
 ## 0.6.6 —— REID 兼容：为 >255 群系 id 铺路（合入 feature/china-terrain 的 REID 部分）
 
 - 从分支 feature/china-terrain（0.6.5-china-terrain-0.1）只合入 REID 相关两处（T01 新群系留在分支，不进主线）：

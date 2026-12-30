@@ -4,7 +4,7 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
-本文档随代码版本维护，最后同步：**0.5.10**（2026-12-26）。
+本文档随代码版本维护，最后同步：**0.6.7**（2026-12-30）。
 
 ---
 
@@ -431,6 +431,18 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 - `ChunkGeneratorRTG.mesaPlateauBiome`：`new boolean[256]` → `new boolean[RTGAPI.getMaxBiomeIDs()]`（REID 下 65536）。
 - 没装 REID 时两处都退化回原值（256 / 256），行为不变。
 - 版本号去掉上游 `9.1.0-` 前缀（`9.1.0-0.6.4` → `0.6.6`）。
+
+### 6.22 0.6.7：0.6.6 审查修复（M1–M3 + Nit1–7）+ 图标进 jar
+
+- **M1** `isMesaPlateau` 守卫改用 `mesaPlateauBiome.length`（REID 下 id>255 才真正生效）。
+- **M2** `SkyRailwayOres`：煤从原版上限 128 起、铁从 64 起，避免 64..127 煤密度 ×2。
+- **M3** `SkyRailwayOres`：加 `Chunk.getHeightValue` 四角门限（top < 64 直接跳过）。
+- **Nit1** `catch (Throwable)` → `catch (Exception | LinkageError)`；**Nit2** `ConcurrentHashMap`；
+  **Nit3** 删 2 个未用 import；**Nit4** 删 `WorldGenCacti.sand` 死字段；**Nit5** 本文档头部同步 0.6.7；
+  **Nit6** `oreBand` 去掉 `Math.max(1, …)`；**Nit7** `scale` / `softCap` 加 `> 0` 校验。
+- Nit8 / Nit9 未处理（构建链遗留 / REID 下 SparseList 线性扩张，待观察）。
+- **图标**：`src/main/resources/rtgp-skyrailway-icon.png` + `mcmod.info` `logoFile` 指向它。
+- 版本 0.6.6 → 0.6.7；未实机。
 
 ---
 

@@ -11,7 +11,6 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 
 public class WorldGenCacti extends WorldGenerator {
 
-    private boolean sand;
     private int eHeight;
     private IBlockState soilBlock;
 
@@ -27,7 +26,6 @@ public class WorldGenCacti extends WorldGenerator {
 
     public WorldGenCacti(boolean sandOnly, int extraHeight, IBlockState soilBlock) {
 
-        sand = sandOnly;
         eHeight = extraHeight;
         this.setSoilBlock(soilBlock);
     }

@@ -7,6 +7,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 
 import net.celestiald.cavebiomes.api.WorldHeightAPI;
@@ -55,19 +56,46 @@ public final class SkyRailwayOres {
                 + " coal x" + MOUNTAIN_ORE_MULTIPLIER + " iron x" + MOUNTAIN_ORE_MULTIPLIER);
         }
 
-        // 高山上只补煤和铁（其他矿不生成）；密度比地下更高（×MOUNTAIN_ORE_MULTIPLIER）。
-        oreBand(world, rand, pos, lo, band, settings.coalCount, settings.coalMaxHeight - settings.coalMinHeight,
-                Blocks.COAL_ORE.getDefaultState(), settings.coalSize);
-        oreBand(world, rand, pos, lo, band, settings.ironCount, settings.ironMaxHeight - settings.ironMinHeight,
-                Blocks.IRON_ORE.getDefaultState(), settings.ironSize);
+        // 0.6.7（审查 M3）：这个区块 64 以上没有实心方块就不用跑补矿（海洋/平原区块占大多数）。
+        final Chunk chunk = world.getChunk(pos.x, pos.z);
+        final int top = Math.max(
+            Math.max(chunk.getHeightValue(0, 0), chunk.getHeightValue(15, 0)),
+            Math.max(chunk.getHeightValue(0, 15), chunk.getHeightValue(15, 15)));
+        if (top < lo) {
+            return;
+        }
+
+        // 0.6.7（审查 M2）：补矿带不能和原版矿石重叠 —— 每种矿从「原版上限」起算：
+        //   煤：原版 0..127 → 从 128 起；铁：原版 0..63 → 从 64 起（正好等于 lo）。
+        // 这样整段密度才是真正的「原版 ×1」，否则 64..127 的煤是别处的 2 倍。
+        final int coalLo = Math.max(lo, settings.coalMaxHeight);
+        final int coalBand = maxY - coalLo;
+        if (coalBand > 0) {
+            oreBand(world, rand, pos, coalLo, coalBand, settings.coalCount,
+                    settings.coalMaxHeight - settings.coalMinHeight,
+                    Blocks.COAL_ORE.getDefaultState(), settings.coalSize);
+        }
+        final int ironLo = Math.max(lo, settings.ironMaxHeight);
+        final int ironBand = maxY - ironLo;
+        if (ironBand > 0) {
+            oreBand(world, rand, pos, ironLo, ironBand, settings.ironCount,
+                    settings.ironMaxHeight - settings.ironMinHeight,
+                    Blocks.IRON_ORE.getDefaultState(), settings.ironSize);
+        }
     }
 
     /** 按「每单位高度数量相同 × 倍数」把一种矿复制到扩展段。 */
     private static void oreBand(final World world, final Random rand, final ChunkPos pos,
                                 final int lo, final int band, final int vanillaCount, final int vanillaRange,
                                 final IBlockState state, final int veinSize) {
-        final int count = Math.max(1, Math.round(
-                vanillaCount * (band / (float) Math.max(1, vanillaRange)) * MOUNTAIN_ORE_MULTIPLIER));
+        if (vanillaCount <= 0) {
+            return;
+        }
+        final int count = Math.round(
+                vanillaCount * (band / (float) Math.max(1, vanillaRange)) * MOUNTAIN_ORE_MULTIPLIER);
+        if (count <= 0) {
+            return;
+        }
         final WorldGenMinable gen = new WorldGenMinable(state, veinSize);
         for (int i = 0; i < count; i++) {
             final int x = pos.x * 16 + rand.nextInt(16);

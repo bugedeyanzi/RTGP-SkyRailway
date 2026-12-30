@@ -737,9 +737,11 @@ public class ChunkGeneratorRTG implements IChunkGenerator {
     	mesaPlateauBiome[Biome.getIdForBiome(Biomes.MUTATED_MESA_ROCK)]  = true;
     }
     
-    private boolean isMesaPlateau(int Id) {
-    	if ((Id > 255)|(Id <0 )) return false;
-    	return (mesaPlateauBiome[Id]);
+    private boolean isMesaPlateau(final int Id) {
+        if (Id < 0 || Id >= mesaPlateauBiome.length) {
+            return false;
+        }
+        return mesaPlateauBiome[Id];
     }
 
     // A helper class to generate settings maps to configure the vanilla structure classes

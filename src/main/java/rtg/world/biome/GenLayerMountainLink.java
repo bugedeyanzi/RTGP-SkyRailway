@@ -1,7 +1,7 @@
 package rtg.world.biome;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 import net.minecraft.world.biome.Biome;
@@ -32,7 +32,7 @@ public class GenLayerMountainLink extends GenLayer {
     private final int reach;
 
     /** biome id → 是否山地（BiomeDictionary Type.MOUNTAIN），懒加载缓存。 */
-    private static final Map<Integer, Boolean> MOUNTAIN_CACHE = new HashMap<>();
+    private static final Map<Integer, Boolean> MOUNTAIN_CACHE = new ConcurrentHashMap<>();
 
     /** 4 条轴（只看正方向；反方向用 -dx/-dz）。 */
     private static final int[] AX = {0, 1, 1, 1};
@@ -162,7 +162,7 @@ public class GenLayerMountainLink extends GenLayer {
                 }
                 cur = p;
             }
-        } catch (final Throwable t) {
+        } catch (final Exception | LinkageError t) {
             rtg.api.util.Logger.warn("[RTGP] mountain link: insert failed: {}", t.toString());
         }
         return false;

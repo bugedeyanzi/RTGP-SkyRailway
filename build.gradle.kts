@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "org.teamrtg"
-version = "0.6.6"
+version = "0.6.7"
 
 base {
     archivesName.set("RTGP-SkyRailway-1.12.2")

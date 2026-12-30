@@ -59,9 +59,9 @@ public final class SkyRailwaySupport {
     public static final int VANILLA_MAX_Y = 256;
 
     private static final float ANCHOR = floatProperty("rtg.highworld.anchor", 63f);
-    private static final float SCALE = floatProperty("rtg.highworld.scale", 4.0f);
+    private static final float SCALE = positiveFloatProperty("rtg.highworld.scale", 4.0f);
     /** 软上限：放大值超过它之后，增量按 {@link #SOFT_FACTOR} 压缩，避免撞 447 变成平顶。 */
-    private static final float SOFT_CAP = floatProperty("rtg.highworld.softCap", 380f);
+    private static final float SOFT_CAP = positiveFloatProperty("rtg.highworld.softCap", 380f);
     /** 软上限之上的压缩系数；必须在 (0, 1]，越界回落默认值（1 = 不压缩）。 */
     private static final float SOFT_FACTOR = softFactorProperty("rtg.highworld.softFactor", 0.2f);
     /**
@@ -111,6 +111,16 @@ public final class SkyRailwaySupport {
             rtg.api.util.Logger.warn("[RTGP] bad value for -D{}={} - using default {}.", key, raw, fallback);
             return fallback;
         }
+    }
+
+    /** 必须 > 0（scale = 0 / 负数会把地形压平或反向放大）；非法或越界 → 警告并回落默认值。 */
+    private static float positiveFloatProperty(final String key, final float fallback) {
+        final float v = floatProperty(key, fallback);
+        if (v <= 0f) {
+            rtg.api.util.Logger.warn("[RTGP] -D{}={} must be > 0 - using default {}.", key, v, fallback);
+            return fallback;
+        }
+        return v;
     }
 
     /** softFactor 必须在 (0, 1]；越界或非法 → 警告并回落默认值。 */
