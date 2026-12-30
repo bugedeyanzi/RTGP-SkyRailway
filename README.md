@@ -45,7 +45,7 @@
 >
 > | | |
 > |---|---|
-> | 下载 | **[RTGP-SkyRailway-1.12.2-0.6.6.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.6.6/RTGP-SkyRailway-1.12.2-0.6.6.jar)** · 2,382,047 字节 · 点一下直接下，无需登录 · 0.6.6 未实机（0.5.16 / 0.5.17 已实机测试，Outlands 0.13.2） |
+> | 下载 | **[RTGP-SkyRailway-1.12.2-0.6.7.jar](https://github.com/bugedeyanzi/RTGP-SkyRailway/releases/download/0.6.7/RTGP-SkyRailway-1.12.2-0.6.7.jar)** · 2,384,945 字节 · 点一下直接下，无需登录 · 0.6.7 未实机（0.5.16 / 0.5.17 已实机测试，Outlands 0.13.2） |
 > | 编译 | ✅ 通过（GitHub Actions，BUILD SUCCESSFUL） |
 > | 实机测试 | ✅ **0.5.6 已通过（Outlands 0.13.2 · FCL 手机，2026-12-26）：height probe 正常，最高山 285，448 边界可用；0.5.9 实测最高 310、偏秃、群系偏小 → 0.5.10 调 scale 4.0 / biomeZoom 4 / 高海拔补矿（未实机）** |
 > | 代码审查 | ✅ 有：0.5.7 复审 6 条（0.5.8 已修） |
@@ -175,7 +175,7 @@ max_world_y ∈ [256, 512]
 | 可选 | 版本 | 说明 |
 |---|---|---|
 | Biomes O' Plenty（超多生物群系） | 7.0.1.2445 | 兼容支持 |
-| **Roughly Enough IDs（REID，modid `jeid`）** | 2.x（1.12.2） | **联动**：装了之后群系 id 上限从 256 扩到 65536（`highestBiomeID` / `mesaPlateauBiome` 自 0.6.6 已适配）；不装还是 256、行为不变。REID 会改存档格式（1.13 格式），装过 REID 的存档去掉 REID 会坏档 |
+| **Roughly Enough IDs（REID，modid `jeid`）** | 2.x（1.12.2） | **联动**：装了之后群系 id 上限从 256 扩到 65536（`highestBiomeID` / `mesaPlateauBiome` 自 0.6.7 已适配）；不装还是 256、行为不变。REID 会改存档格式（1.13 格式），装过 REID 的存档去掉 REID 会坏档 |
 | **[RTGP-ChinaTerrain](https://github.com/bugedeyanzi/RTGP-ChinaTerrain)（RTGP-中国地形 / RTGP-CT）** | 0.1.0 | **联动**：中国地貌原型的新群系扩展（横断岭谷、川中丘陵、喀斯特峰林、黄土高原…；编号 T01–T16）；依赖 RTGP-SkyRailway（`rtg`），群系 id 超过 255 需装 REID |
 | **[RTGP-RoadWorks](https://github.com/bugedeyanzi/RTGP-RoadWorks)（RTGP-路工 / RTGP-RW）** | 0.1.0（MVP 开发中） | **联动**：为 RTGP-SkyRailway 的世界生成道路网络（modid `rtgproads`，硬依赖 `rtg` + `cavebiomesapi`） |
 
@@ -201,7 +201,7 @@ modid 都是 `rtg`，不能共存。
 
 ### 3. 放 jar
 
-`RTGP-SkyRailway-1.12.2-0.6.6.jar` 放进 `mods`。
+`RTGP-SkyRailway-1.12.2-0.6.7.jar` 放进 `mods`。
 
 
 **不要**用带 `-dev` / `-sources` / `-javadoc` 后缀的 —— `-dev` 是没 reobf 的开发包，游戏里加载不了。
@@ -489,7 +489,7 @@ Both were raised, otherwise a correct sampling range still produces nothing up h
 | Optional | Version | Notes |
 |---|---|---|
 | Biomes O' Plenty | 7.0.1.2445 | supported |
-| **Roughly Enough IDs (REID, modid `jeid`)** | 2.x (1.12.2) | **Integration**: raises the biome ID limit from 256 to 65536 (our `highestBiomeID` / `mesaPlateauBiome` have been ready since 0.6.6); without it nothing changes (256). REID changes the save format (1.13 style); a world saved with REID breaks if REID is removed |
+| **Roughly Enough IDs (REID, modid `jeid`)** | 2.x (1.12.2) | **Integration**: raises the biome ID limit from 256 to 65536 (our `highestBiomeID` / `mesaPlateauBiome` have been ready since 0.6.7); without it nothing changes (256). REID changes the save format (1.13 style); a world saved with REID breaks if REID is removed |
 | **[RTGP-ChinaTerrain](https://github.com/bugedeyanzi/RTGP-ChinaTerrain) (RTGP-CT)** | 0.1.0 | **Integration**: China-landform biome expansion for RTGP-SkyRailway (Hengduan ridges, Sichuan hills, karst, loess plateau …; T01–T16). Requires RTGP-SkyRailway (`rtg`); biome IDs above 255 need REID |
 | **[RTGP-RoadWorks](https://github.com/bugedeyanzi/RTGP-RoadWorks) (RTGP-RW)** | 0.1.0 (MVP in development) | **Integration**: procedural road network for RTGP-SkyRailway worlds (modid `rtgproads`, hard deps `rtg` + `cavebiomesapi`) |
 
@@ -517,7 +517,7 @@ Same modid (`rtg`); they cannot coexist.
 
 ### 3. Drop the jar in
 
-`RTGP-SkyRailway-1.12.2-0.6.6.jar` goes into `mods`.
+`RTGP-SkyRailway-1.12.2-0.6.7.jar` goes into `mods`.
 
 
 Do **not** use the `-dev` / `-sources` / `-javadoc` variants - the `-dev` jar is not reobfuscated
