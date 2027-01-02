@@ -6,7 +6,10 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraftforge.fml.common.FMLLog;
 //import rtg.api.util.Logger;
+
+import java.util.ArrayDeque;
 
 public class LatePopulatingChunk extends Chunk {
 
@@ -18,10 +21,35 @@ public class LatePopulatingChunk extends Chunk {
 		 super(worldIn,primer,x,z);
 	 }
 
+	/** 0.6.8：同一线程正处于一次 populate 调用栈里的重入保护（+ 延迟队列）。 */
+	private static final ThreadLocal<Boolean> POPULATING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+	private static final ThreadLocal<ArrayDeque<Runnable>> PENDING = ThreadLocal.withInitial(ArrayDeque::new);
+
+	@Override
 	public void populate(IChunkProvider chunkProvider, IChunkGenerator chunkGenerator)
     {
-		//if (this.getWorld().isChunkGeneratedAt(this.x, this.z)) return;
-		new ChunkPresence(this,chunkGenerator,chunkProvider).populateAllNeeded();
+		if (POPULATING.get()) {
+			// 已经在一个 populate 调用栈里（很可能是结构生成/填充时通过 provideChunk 加载了邻块）：
+			// 不能立刻执行，否则会重入 ChunkGeneratorRTG.populate 和同一个 StructureStart.generateStructure。
+			PENDING.get().addLast(() -> new ChunkPresence(this, chunkGenerator, chunkProvider).populateAllNeeded());
+			return;
+		}
+		POPULATING.set(Boolean.TRUE);
+		try {
+			new ChunkPresence(this, chunkGenerator, chunkProvider).populateAllNeeded();
+			ArrayDeque<Runnable> queue = PENDING.get();
+			Runnable task;
+			while ((task = queue.pollFirst()) != null) {
+				try {
+					task.run();
+				} catch (RuntimeException | LinkageError e) {
+					FMLLog.log.error("RTG: deferred chunk population failed", e);
+				}
+			}
+		} finally {
+			PENDING.get().clear();
+			POPULATING.remove();
+		}
     }
 
 	// duplicating private and protected code from

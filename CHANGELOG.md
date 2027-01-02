@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.8 —— 修复 LatePopulatingChunk 重入导致的 StructureStart ConcurrentModificationException（Genesis 预生成崩溃）
+
+- 崩溃（2027-01-02，零号-复兴 B0.1.1 测试 / Genesis 2.5.1 预生成 4225 区块时）：
+  `StructureStart.generateStructure` → `ConcurrentModificationException`，堆栈经过 `ChunkGeneratorRTG.populate:339`（废弃矿井）← `LatePopulatingChunk.populate` ← `ChunkPresence.populateIfNeeded` → `populateAllNeeded` ← `ChunkProviderServer.provideChunk` ← `World.getChunk` ← `Genesis Pregen$Job.generate`。
+- 根因：`LatePopulatingChunk.populate` 在 `provideChunk` 调用栈内**同步递归**地填充 5×5 邻域 → 结构生成（`setBlockState` 触发 `World.getChunk` → `provideChunk`）时再次进入同一个 `StructureStart.generateStructure`（重入）→ 内层 `iterator.remove()` 让外层迭代器失效。
+- 修法（方案 A，只改 `LatePopulatingChunk.java`）：
+  - 新增 `ThreadLocal` 重入标记 `POPULATING` + 延迟队列 `PENDING`；
+  - 已处于一次 populate 调用栈时，`populate()` 不再立刻执行，只把 `ChunkPresence.populateAllNeeded()` 入队并返回；
+  - 最外层 `populateAllNeeded()` 结束后，同一线程按队列顺序 drain（drain 期间仍视为「在 populate 中」，新触发的继续入队）；
+  - `finally` 清空队列并复位标记；队列任务异常用 `FMLLog.log.error` 记录，不中断后续 drain；
+  - 不改变填充条件（仍是原来的 `generated[8][8]` 与 5×5 扫描），也不改世界生成结果。
+- 版本号 0.6.7 → 0.6.8
+
 ## 0.6.7 —— 0.6.6 审查修复（3 Major / 7 Nit）+ 像素图标进 jar
 
 - 依据 `RTGP-SkyRailway-0.6.6-代码审查.md`：

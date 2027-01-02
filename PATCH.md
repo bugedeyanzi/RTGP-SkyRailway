@@ -4,7 +4,7 @@
 
 **这份清单是「上游更新了怎么合」的唯一依据。每改一处必须记在这里。**
 
-本文档随代码版本维护，最后同步：**0.6.7**（2026-12-30）。
+本文档随代码版本维护，最后同步：**0.6.8**（2027-01-02）。
 
 ---
 
@@ -443,6 +443,15 @@ vanilla `GenLayerRiverMix` 不设 parent（子链在 `biomePatternGeneratorChain
 - Nit8 / Nit9 未处理（构建链遗留 / REID 下 SparseList 线性扩张，待观察）。
 - **图标**：`src/main/resources/rtgp-skyrailway-icon.png` + `mcmod.info` `logoFile` 指向它。
 - 版本 0.6.6 → 0.6.7；未实机。
+
+### 6.23 0.6.8：LatePopulatingChunk 重入保护（修复 StructureStart CME 崩溃）
+
+- 2027-01-02 崩溃（Genesis 预生成）：`StructureStart.generateStructure` → `ConcurrentModificationException`；
+  根因是 `LatePopulatingChunk.populate` 在 `provideChunk` 调用栈内同步重入填充 5×5 邻域。
+- `LatePopulatingChunk.populate(IChunkProvider, IChunkGenerator)`：`ThreadLocal` 重入标记 `POPULATING` + 延迟队列 `PENDING`；
+  重入时把 `ChunkPresence.populateAllNeeded()` 入队并返回；最外层结束后同线程 drain（drain 期间仍算「在 populate 中」）。
+- imports：`java.util.ArrayDeque` / `net.minecraftforge.fml.common.FMLLog`；只改这一个文件。
+- 版本 0.6.7 → 0.6.8。
 
 ---
 
